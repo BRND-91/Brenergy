@@ -1,0 +1,9 @@
+# Rollback copies. Dated snapshots of index.html, near-duplicates, ~5.4MB.
+index.html.bak-*
+*.bak
+*.bak-*
+
+# Scratch
+*.tmp
+.DS_Store
+node_modules/
