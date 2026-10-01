@@ -109,7 +109,8 @@ POLISH_LOG.md     running change log; the provenance record for coefficient chan
 favicon.ico
 ```
 
-Rollback is dated `index.html.bak-*` copies, gitignored and not in this repo.
+Rollback is git history on `main`. The old dated `index.html.bak-*` copies were folded into
+branch `bak-snapshots` on 2026-10-01 and deleted.
 
 ## Verification
 
