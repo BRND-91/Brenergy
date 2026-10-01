@@ -37,7 +37,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;}
-body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.55;display:flex;flex-direction:column;min-height:100vh}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.55;display:flex;flex-direction:column;min-height:100vh}
 header{padding:8px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;flex-shrink:0;flex-wrap:wrap;position:sticky;top:0;z-index:50;background:var(--bg)}
 header .brand{display:flex;flex-direction:column;gap:2px}
 header h1{font-size:17px;font-weight:700;letter-spacing:-.3px;color:var(--accent);line-height:1;text-shadow:0 0 8px rgba(61,255,139,.3)}
@@ -107,6 +107,8 @@ body.view-summary .tb-inputs-only{display:none}
    flex crushed every card to a ~14px sliver with its header text clipped instead
    of scrolling the column. Pin the children; the column scrolls. */
 .inputs>*,.results>*{flex-shrink:0}
+.storm-chk{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:var(--label-font);white-space:nowrap}
+.storm-chk input{min-height:auto;margin:0}
 
 /* Form scale (A- / A+ in the header, same idea as the admin app's message
    zoom). CSS zoom, not transform: lengths reflow, so rows re-wrap and the
@@ -117,7 +119,13 @@ body.view-summary .tb-inputs-only{display:none}
 #wizard-card{zoom:var(--ui-zoom)}
 .tb-zoom #uiZoomVal{font-size:10px;font-weight:700;color:var(--muted);min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
 .tb-zoom button{min-width:32px;padding:5px 8px!important}
-@media (max-width:600px){.tb-zoom{flex:0 0 auto}.tb-zoom button{flex:0 0 auto;min-width:44px}.tb-zoom #uiZoomVal{font-size:13px;min-width:44px}}
+/* Bare percent read as an efficiency score next to the rating scale (barnacle,
+   2026-08-14): the eye chains A-/number/A+ into one gauge. The label names the
+   quantity and the wider gutter breaks the chain. */
+.tb-zoom{padding-left:14px;padding-right:14px}
+.tb-zoom-lbl{font-size:9.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:700}
+@media (max-width:600px){.tb-zoom{flex:0 0 auto}.tb-zoom button{flex:0 0 auto;min-width:44px}.tb-zoom #uiZoomVal{font-size:13px;min-width:44px}.tb-zoom-lbl{font-size:11px}}
+@media print{.tb-zoom-lbl{display:none!important}}
 @media print{.inputs,#wizard-card{zoom:1}}
 
 @media (max-width: 1024px) {
@@ -178,9 +186,9 @@ body.view-summary .tb-inputs-only{display:none}
   .metrics-grid{grid-template-columns:repeat(2,1fr)}
   .metric{padding:10px 10px 11px}
   .metric-value{font-size:21px}
-  /* audit step labels (9px) and section header labels (10px) are illegible at arm's
-     length on a phone screen; bump to sizes that pass a squint test in the field */
-  .sec-hdr span.hdr-label{font-size:12px;letter-spacing:.5px}
+  /* tighter tracking so the longer titles fit a phone-width header row; the size
+     itself comes from the base rule, which is later in source and wins regardless */
+  .sec-hdr span.hdr-label{letter-spacing:.5px}
   /* sec-summary shows only when section is collapsed; 10px→11px plus tighter max-width
      so the larger hdr-label text and the summary don't crowd each other */
   .sec-summary{font-size:11px;max-width:38%}
@@ -193,7 +201,7 @@ body.view-summary .tb-inputs-only{display:none}
   table.res tbody tr td:first-child,
   table.res tfoot tr td:first-child{position:sticky;left:0;z-index:2;background:var(--panel);box-shadow:2px 0 5px rgba(0,0,0,.3)}
   /* measures listing: freezing the name column left only ~2 columns' width for
-     Cost/Ann.savings/Payback/NPV/SIR/Cum.SIR — unreadable, and it's exactly the
+     Cost/Ann.savings/Payback/NPV/SIR/Cumul.SIR — unreadable, and it's exactly the
      left/right-scroll pattern this project's UI rule bans. Convert to one card
      per measure instead, same pattern as .asm-table/.win-table above: label
      above value, two per row, name row full width. This overrides the sticky
@@ -209,7 +217,7 @@ body.view-summary .tb-inputs-only{display:none}
   table.measures-res td.cell-wide{grid-column:1/-1}
   table.measures-res tbody tr td:first-child,
   table.measures-res tfoot tr td:first-child{position:static;box-shadow:none;background:transparent}
-  /* per-measure pop-out: name row is the tap target, detail cells (Cost through Cum.
+  /* per-measure pop-out: name row is the tap target, detail cells (Cost through Cumul.
      SIR) collapse to nothing until tapped open. tfoot (portfolio summary) has no
      m-meas-row class so it stays fully visible, untouched by this rule. */
   table.measures-res tr.m-meas-row:not(.meas-open) td:not(.cell-wide){display:none}
@@ -225,6 +233,12 @@ body.view-summary .tb-inputs-only{display:none}
   .sec-hdr{min-height:44px}
   .add-btn{min-height:40px;padding:8px 12px;width:100%}
   .ext-obs-chk{min-height:44px;padding:8px 0}
+  /* the UA default checkbox is 13x13, under the 24px target floor; the phone block
+     sizes these already, tablet width was landing on the bare default. min-width
+     rather than width because the base `input[type=checkbox]{width:auto}` rule is
+     later in source and beats a width set from inside this block. */
+  input[type=checkbox]{min-width:24px;min-height:24px;padding:0;margin:0;box-sizing:border-box;flex-shrink:0}
+  label:has(>input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:0}
   /* collapsible result-card headers had ~37px natural height (padding:10px×2 + 11px font);
      44px matches the sec-hdr target and passes WCAG 2.5.8 touch-target guideline */
   .card-hdr.collapsible{min-height:44px}
@@ -246,15 +260,14 @@ body.view-summary .tb-inputs-only{display:none}
 }
 
 /* audit step headers */
-.inputs .sec-hdr{box-shadow:inset 3px 0 0 rgba(61,255,139,.12)}
 
 /* sections */
 .sec{border-bottom:1px solid var(--border)}
 .sec-hdr{padding:10px 16px;display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;background:var(--panel2);transition:background .15s,box-shadow .15s}
-.sec-hdr .step-tag{flex:none;font-family:var(--mono);font-size:9px;color:var(--accent);background:rgba(0,0,0,.45);border:1px solid var(--rail);border-radius:3px;padding:1px 6px;letter-spacing:.5px}
+.sec-hdr .step-tag{flex:none;font-family:var(--mono);font-size:12px;color:var(--accent);background:rgba(0,0,0,.45);border:1px solid var(--rail);border-radius:3px;padding:1px 6px;letter-spacing:.5px}
 .sec-hdr:hover{background:rgba(61,255,139,.06)}
-.sec-hdr.open{background:rgba(61,255,139,.09);box-shadow:inset 3px 0 0 var(--accent)}
-.sec-hdr span.hdr-label{font-size:10px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--accent);flex:1}
+.sec-hdr.open{background:rgba(61,255,139,.09);box-shadow:inset 0 -2px 0 var(--accent)}
+.sec-hdr span.hdr-label{font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--accent);flex:1}
 .sec-hdr .chevron{color:var(--muted);font-size:10px;transition:transform .2s}
 .sec-hdr.open .chevron{transform:rotate(90deg)}
 .sec-summary{font-size:10px;color:var(--muted);flex:0 0 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none;font-weight:400;letter-spacing:0}
@@ -342,7 +355,20 @@ input[type=checkbox]{width:auto;margin-right:6px}
 .code-n{background:rgba(247,79,79,.10);color:var(--bad)}
 .code-na{background:var(--tag-good);color:var(--muted)}
 
-.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:700}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700}
+/* Underlined text buttons rendered inline in a label or a validation row. Both sit
+   under the 24px hit-target floor at their natural glyph size, so the padding
+   carries the target while the visible text stays small. */
+.prefill-btn,.jump-btn{background:none;border:none;text-decoration:underline;cursor:pointer;
+  font-family:inherit;font-weight:700;font-size:11px;line-height:1;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--icon-btn-min);min-width:var(--icon-btn-min);padding:0 6px}
+.prefill-btn{color:var(--accent);font-weight:400}
+.jump-btn{color:inherit;flex-shrink:0}
+/* Checkbox caption sitting beside a 24px box inside a grid cell that can get narrow.
+   Wraps to a second line instead of running off the edge of the cell. */
+.chk-inline{display:flex;align-items:center;gap:6px;font-size:12px;min-height:var(--field-h);
+  margin-bottom:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .tag.g{background:var(--tag-good);color:var(--good)}
 .tag.w{background:var(--tag-warn);color:var(--warn)}
 .tag.b{background:var(--tag-bad);color:var(--bad)}
@@ -366,7 +392,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
 .card-hdr{padding:10px 14px;background:var(--panel3);border-bottom:1px solid var(--border);font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted2);display:flex;align-items:center;gap:8px;transition:background-color .15s ease,color .15s ease,box-shadow .15s ease}
 .card-body{padding:14px}
 .card-hdr.collapsible{cursor:pointer;user-select:none}
-.card-hdr.collapsible:hover{filter:brightness(1.12);background:linear-gradient(180deg,var(--panel3),rgba(61,255,139,.06));color:var(--accent);box-shadow:inset 3px 0 0 rgba(61,255,139,.35)}
+.card-hdr.collapsible:hover{filter:brightness(1.12);background:linear-gradient(180deg,var(--panel3),rgba(61,255,139,.06));color:var(--accent);box-shadow:inset 0 -2px 0 rgba(61,255,139,.35)}
 .card-hdr.collapsible:hover .card-chev{opacity:.9;color:var(--accent)}
 @media (hover:none){.card-hdr.collapsible:hover{background:var(--panel3);color:var(--muted2);box-shadow:none}}
 @media print{.card-hdr.collapsible:hover{background:var(--panel3)!important;color:var(--muted2)!important;box-shadow:none!important}}
@@ -409,6 +435,7 @@ table.res td.hl{color:var(--accent)}
 .climate-unlock{margin-top:6px;text-align:right}
 .climate-unlock a{font-size:10px;color:var(--muted);cursor:pointer;text-decoration:none;letter-spacing:.3px}
 .climate-unlock a:hover{color:var(--accent)}
+@media print{.climate-unlock{display:none!important}}
 
 /* BPI R-value reference popup */
 .bpi-ref-btn{display:inline-block;width:var(--icon-btn-min);height:var(--icon-btn-min);border-radius:50%;background:rgba(61,255,139,.12);color:var(--accent);font-size:var(--btn-font-sm);text-align:center;line-height:var(--icon-btn-min);cursor:pointer;font-weight:700;margin-left:4px;vertical-align:middle;border:none;padding:0;font-family:inherit}
@@ -482,6 +509,10 @@ table.res td.hl{color:var(--accent)}
 /* wizard overlay */
 #wizard-overlay{position:fixed;inset:0;background:rgba(15,17,23,.94);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
 #wizard-overlay.active{display:flex}
+/* Both overlays are fixed/inset:0 with a dimming background, so an open one composites
+   its scrim and its body onto every printed page. Ctrl+P and the summary print button
+   are both reachable with one up. !important beats the .active display:flex. */
+@media print{#wizard-overlay,.bpi-popup-overlay{display:none!important}}
 #wizard-card{background:var(--panel);border:1px solid var(--border);border-radius:8px;max-width:560px;width:100%;padding:24px;max-height:90vh;overflow-y:auto}
 #wizard-card h2{font-size:18px;margin-bottom:8px;color:var(--accent)}
 #wizard-card .step-num{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px}
@@ -523,6 +554,7 @@ table.res td.hl{color:var(--accent)}
 
 /* print */
 @media print {
+  :root{--muted:#46705a!important;--muted2:#3f6650!important}
   html,body{background:#fff!important;color:#000!important;height:auto;overflow:visible}
   header,header *{display:none!important}
   .layout{grid-template-columns:1fr;display:block}
@@ -707,7 +739,7 @@ table.res th.sortable:hover{color:var(--text)}
    so the auditor always knows which audit step they are editing while scrolling
    through long HVAC / envelope sections. The solid background prevents form
    content from bleeding through the header as it passes underneath. */
-@media (min-width:1025px){.inputs .sec-hdr.open{position:sticky;top:0;z-index:12;background:var(--panel2);box-shadow:inset 3px 0 0 var(--accent),0 3px 10px rgba(0,0,0,.45)}}
+@media (min-width:1025px){.inputs .sec-hdr.open{position:sticky;top:0;z-index:12;background:var(--panel2);box-shadow:inset 0 -2px 0 var(--accent),0 3px 10px rgba(0,0,0,.45)}}
 /* ── ACCESSIBILITY (a11y pass 2026-07-26) ─────────────────────────────────────
    Cosmetic/assistive only. Nothing below reads, writes, or derives any audited
    value; no formula, coefficient, or computed output is involved. */
@@ -875,7 +907,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10000
 /* The client report is a printed document, not a CRT. */
 @media print{
   body::before,body::after,#matrix-rain{display:none!important}
-  body{font-family:'Inter','Segoe UI',system-ui,sans-serif!important}
+  body{font-family:'Segoe UI',system-ui,sans-serif!important}
   .metric-value{text-shadow:none!important}
   .card-hdr{text-shadow:none!important}
 }
@@ -1029,7 +1061,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10000
      dropdowns. Restated last in source. */
   .row2,.row3{grid-template-columns:1fr}
   .row4{grid-template-columns:1fr 1fr}
-  .field select,.field input,.field textarea{width:100%;box-sizing:border-box}
+  /* checkboxes excluded: width:100% stretches the box across the whole field and
+     shoves its caption off the right edge, which is what clipped "Ducts present" */
+  .field select,.field input:not([type=checkbox]),.field textarea{width:100%;box-sizing:border-box}
 
   .hvac-table{display:block;width:100%;font-size:12px}
   .hvac-table thead{display:none}
@@ -1224,11 +1258,10 @@ label .qmark{background:rgba(0,0,0,.4);border:1px solid var(--rail)}
 .sec-hdr span.hdr-label{color:var(--muted2)}
 .sec-hdr:hover{background:var(--panel3)}
 .sec-hdr.open{background:linear-gradient(180deg,var(--panel3),var(--panel2));
-  box-shadow:inset 3px 0 0 var(--accent),inset 0 1px 0 var(--bevel-hi)}
+  box-shadow:inset 0 -2px 0 var(--accent),inset 0 1px 0 var(--bevel-hi)}
 .sec-hdr.open span.hdr-label{color:var(--accent)}
 @media (min-width:1025px){.inputs .sec-hdr.open{background:linear-gradient(180deg,var(--panel3),var(--panel2));
-  box-shadow:inset 3px 0 0 var(--accent),inset 0 1px 0 var(--bevel-hi),0 3px 10px rgba(0,0,0,.55)}}
-.inputs .sec-hdr{box-shadow:inset 3px 0 0 rgba(150,225,180,.09)}
+  box-shadow:inset 0 -2px 0 var(--accent),inset 0 1px 0 var(--bevel-hi),0 3px 10px rgba(0,0,0,.55)}}
 
 /* ── contrast repairs found while retyping the palette (#14/#97). Each of these
    was white-on-saturated, measured under the 4.5:1 body floor. Same hues. */
@@ -1284,7 +1317,7 @@ input:focus,select:focus,textarea:focus,#wizard-card .wiz-q input:focus,
   html,body{background-image:none!important}
   header h1,.card-hdr,.results-section-divider,.summary-card h3,
   #wizard-card h2,.metric-value,.cb-value{
-    font-family:'Inter','Segoe UI',system-ui,sans-serif!important;letter-spacing:normal!important;font-weight:700!important}
+    font-family:'Segoe UI',system-ui,sans-serif!important;letter-spacing:normal!important;font-weight:700!important}
   .metric-value{font-size:15pt!important}
   .card-hdr{font-size:10pt!important}
   .summary-card h3{font-size:13pt!important}
@@ -1389,9 +1422,9 @@ input:focus,select:focus,textarea:focus,#wizard-card .wiz-q input:focus,
 .eq-caret{flex:0 0 10px;width:10px;color:var(--accent);font-size:10px;line-height:1}
 .eq-hdr-txt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
 .eq-title{font-weight:600;font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eq-sub{font-size:10px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-sub{font-size:11px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eq-chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex:0 1 auto}
-.eq-chip{font-size:9.5px;line-height:1.5;color:var(--muted2);border:1px solid var(--border);
+.eq-chip{font-size:11px;line-height:1.5;color:var(--muted2);border:1px solid var(--border);
   border-radius:3px;padding:1px 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 
 /* attic vent picker: a list, not a 5-column table */
@@ -1423,7 +1456,9 @@ input:focus,select:focus,textarea:focus,#wizard-card .wiz-q input:focus,
      long option strings ("Partial unconditioned (~88%)") were clipping */
   .row2,.row3{grid-template-columns:1fr;gap:10px}
   .row4{grid-template-columns:1fr 1fr;gap:10px}
-  .field select,.field input,.field textarea{width:100%;box-sizing:border-box}
+  /* checkboxes excluded: width:100% stretches the box across the whole field and
+     shoves its caption off the right edge, which is what clipped "Ducts present" */
+  .field select,.field input:not([type=checkbox]),.field textarea{width:100%;box-sizing:border-box}
   /* group headers get air above, a hairline below, nothing else (STYLE #77) */
   .struct-subhdr{margin-top:16px;margin-bottom:6px;padding-bottom:4px;
     border-bottom:1px solid rgba(255,255,255,.07)}
@@ -1438,7 +1473,7 @@ input:focus,select:focus,textarea:focus,#wizard-card .wiz-q input:focus,
   .asm-table td,.win-table td,.hvac-table td,.caz-table td{
     display:block;padding:0;border:none;overflow:visible;min-width:0}
   .asm-table td::before,.win-table td::before,.hvac-table td::before,.caz-table td::before{
-    content:attr(data-label);display:block;font-size:9.5px;font-weight:600;letter-spacing:.5px;
+    content:attr(data-label);display:block;font-size:11px;font-weight:600;letter-spacing:.5px;
     text-transform:uppercase;color:var(--muted);margin-bottom:3px}
   .asm-table td[data-label=""]::before,.win-table td[data-label=""]::before,
   .hvac-table td[data-label=""]::before,.caz-table td[data-label=""]::before{display:none}
@@ -1486,6 +1521,14 @@ input:focus,select:focus,textarea:focus,#wizard-card .wiz-q input:focus,
     .vent-more{min-height:44px}
   }
 }
+.restore-banner{position:fixed;top:15vh;left:50%;transform:translateX(-50%);z-index:400;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 32px;min-width:320px;max-width:92vw;color:var(--text);background:var(--panel);border:2px solid var(--accent2);border-radius:8px;box-shadow:0 0 0 4px rgba(255,176,0,.15),0 0 40px rgba(255,176,0,.35),0 12px 40px rgba(0,0,0,.7);animation:rb-in .3s ease-out}
+@keyframes rb-in{from{opacity:0;transform:translateX(-50%) translateY(-12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.restore-banner .rb-msg{font-size:17px;font-weight:700;color:var(--accent2);text-align:center;text-shadow:0 0 10px rgba(255,176,0,.4)}
+.restore-banner .rb-when{display:block;font-size:var(--btn-font-md);font-weight:400;color:var(--muted2);margin-top:4px;text-shadow:none}
+.restore-banner .rb-btns{display:flex;gap:12px}
+.restore-banner button{font-family:inherit;font-size:var(--btn-font-lg);font-weight:700;height:var(--field-h);min-width:120px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;cursor:pointer;border-radius:4px;background:var(--input-bg);border:1px solid var(--border);color:var(--text)}
+.restore-banner .rb-restore{background:var(--accent);color:var(--bg);border-color:var(--accent);box-shadow:0 0 12px rgba(61,255,139,.4)}
+@media print{.restore-banner{display:none!important}}
 </style>
 </head>
 <body class="view-inputs">
@@ -1508,8 +1551,9 @@ input:focus,select:focus,textarea:focus,#wizard-card .wiz-q input:focus,
       <button onclick="startWizard()" title="Step-by-step guided walkthrough">Start guided audit</button>
     </div>
     <div class="tb-group tb-inputs-only tb-zoom">
+      <span class="tb-zoom-lbl" id="uiZoomLbl">Form size</span>
       <button id="uiZoomOut" onclick="uiZoomStep(-1)" aria-label="Smaller form" title="Smaller — fit more of the form on screen">A&#8722;</button>
-      <span id="uiZoomVal">100%</span>
+      <span id="uiZoomVal" aria-labelledby="uiZoomLbl">100%</span>
       <button id="uiZoomIn" onclick="uiZoomStep(1)" aria-label="Larger form" title="Larger — bigger fields and text">A+</button>
     </div>
     <div class="tb-group tb-inputs-only">
@@ -7259,6 +7303,14 @@ const FUEL_LABEL = { gas:'Natural gas', elec:'Electric', oil:'Fuel oil #2', prop
 
 // NEAT NPV factors at 3% discount rate (precomputed)
 const NEAT_DISCOUNT = 0.03;
+
+// gas/elec/oil/propane: utility.db defaults, EIA MA residential, as_of 2026-07-30.
+// kerosene/wood/pellets/coal: legacy NEAT figures, no MA series loaded, unsourced.
+// Declared with the other coefficient tables because `let state = defaultState()` runs
+// at load and spreads this; a const declared after that line is in its temporal dead
+// zone when defaultState reads it, which takes the whole app down on load.
+const RATE_DEFAULTS = { gas: 2.53, oil: 5.16, propane: 3.54, elec: 0.2882, kerosene: 5.10,
+                        wood: 325, pellets: 350, coal: 400, gpd: 18, occ: 3, actual_cost_yr: 0 };
 // Average-household MA rates, all-in delivered (supply + delivery + adjustments).
 // Sourced: utility.db utility_price_defaults, keys ma_gas_mmbtu / ma_elec_kwh,
 // as_of 2026-07-30. EIA MA residential series. Rebuild via
@@ -7499,6 +7551,49 @@ function hydrateClimate() {
   });
 }
 
+// A utility price has to be finite and positive or every cost, payback and SIR derived
+// from it renders NaN. Blank, 0, negative and unparseable all revert to the sourced
+// default. recalc() repaints #results only, never the Inputs view, so the field is
+// written back here from the element ref the handler passes; without that the box
+// keeps displaying the rejected entry while the math runs on the default.
+// Number() and not parseFloat(): parseFloat stops at the first character it cannot
+// read, so 'lets say 5' lands 5, a truncated number accepted as real. Number()
+// rejects the whole string and the default stands.
+// The comma case does not arrive here at all: these are <input type="number">, which
+// drops the comma keystroke, so a typed '1,800' reaches setRate as '1800' and passes
+// as a real entry. The 10x-of-default warning in validateInputs is what flags it.
+// min/max on an <input type="number"> constrain the spinner and form validation only.
+// A keyboard-typed value reaches the handler untouched, so -1, 1e9 and 0.0000001 all
+// land in state unless something clamps them. numGuard is that clamp: unparseable or
+// non-positive falls back to the value already in use, anything real is pinned to the
+// stated range, and the result is written back into the box so the display and the
+// arithmetic can never disagree. A handler that skips it inherits the old behavior.
+// allowZero opts a field into accepting a literal 0 as a real entry. Default is off,
+// since on a rate, a dimension or an efficiency a typed 0 is a slip. Fields where 0
+// states something (no mechanical ventilation, no heat recovery) pass it true.
+function numGuard(raw, el, min, max, fallback, allowZero) {
+  // Blank is an erased box, never a value. Number('') is 0, so without this an
+  // allowZero field reads a cleared input as a typed 0 and commits it.
+  const blank = raw == null || String(raw).trim() === '';
+  let v = blank ? fallback : Number(raw);
+  if (!Number.isFinite(v) || v < 0 || (v === 0 && !allowZero)) v = fallback;
+  else if (v < min) v = min;
+  else if (v > max) v = max;
+  if (el && String(el.value) !== String(v)) el.value = v;
+  // A clear this guard reverts is a no-op on state, so it must be a no-op on
+  // provenance too. Without this the box shows the restored number while the key
+  // sits unowned, and the next autofill takes it.
+  if (blank && el) provReclaim(el);
+  return v;
+}
+
+function setRate(key, raw, el) {
+  const v = Number(raw);
+  state.rates[key] = (Number.isFinite(v) && v > 0) ? v : RATE_DEFAULTS[key];
+  if (el && String(el.value) !== String(state.rates[key])) el.value = state.rates[key];
+  recalc();
+}
+
 function defaultState() {
   return {
     // Field ownership map. Key → 'wizard' | 'user'. Absent = untouched seed
@@ -7562,7 +7657,7 @@ function defaultState() {
       moisture_problems: false, vocs_present: false,
       vermiculite_present: false, pest_concerns: false,
       gutters_downspouts_ok: false, downspout_extensions_needed: false,
-      missing_siding: false, test_drill_needed: false,
+      missing_siding: false, siding_type: '', test_drill_needed: false,
       fireplaces_present: false, radon_tested: false,
       radon_pci: null, radon_mitigation: '', other_notes: ''
     },
@@ -7616,10 +7711,7 @@ function defaultState() {
       new_fan: { distance_to_panel: '', ease: '', sub_panel_needed: false },
       notes: '',
     },
-    // gas/elec/oil/propane: utility.db defaults, EIA MA residential, as_of 2026-07-30.
-    // kerosene/wood/pellets/coal: legacy NEAT figures, no MA series loaded, unsourced.
-    rates: { gas: 2.53, oil: 5.16, propane: 3.54, elec: 0.2882, kerosene: 5.10,
-             wood: 325, pellets: 350, coal: 400, gpd: 18, occ: 3, actual_cost_yr: 0 },
+    rates: { ...RATE_DEFAULTS },
     hp_scenario: { interest: true, type:'ccashp', hspf:10, seer2:18, capacity_btuh:36000, install_cost:'', supplemental:'existing_fossil' },
   };
 }
@@ -7827,10 +7919,23 @@ function effectiveR(asm, structKind) {
 function fenU(win) {
   if (win.preset) {
     const p = getFenestration(win.preset);
-    if (p) return { u: p.u, shgc: p.shgc, vt: p.vt||0.5, name: p.name, src: p.src };
+    if (p) return withStormDoor(win, { u: p.u, shgc: p.shgc, vt: p.vt||0.5, name: p.name, src: p.src });
   }
   const c = win.custom || {};
-  return { u: +c.u_factor||0.30, shgc: +c.shgc||0.30, vt: +c.vt||0.5, name:'custom', src:'custom' };
+  return withStormDoor(win, { u: +c.u_factor||0.30, shgc: +c.shgc||0.30, vt: +c.vt||0.5, name:'custom', src:'custom' });
+}
+// A storm door hangs over an existing door, so it adds resistance to that row and
+// no opening area. Layers in series: the storm unit's rated U carries its own
+// interior + exterior film pair, which is not repeated once it sits over a primary,
+// so that pair comes off the storm's R. The air gap between the two doors is left
+// uncredited, which errs toward more load.
+const STORM_DOOR_PRESET = 'FEN.DOOR.STORM_ALUM_LOWE';
+function withStormDoor(win, f) {
+  if (win.kind !== 'door' || !win.storm || win.preset === STORM_DOOR_PRESET) return f;
+  const s = getFenestration(STORM_DOOR_PRESET);
+  if (!s) return f;
+  const rStorm = Math.max(0, 1 / s.u - (FILM.wall_int + FILM.ext_win));
+  return Object.assign({}, f, { u: 1 / (1 / f.u + rStorm), name: f.name + ' + storm door' });
 }
 
 // ─── CALC ENGINE ─────────────────────────────────────────────────────────────
@@ -8389,9 +8494,16 @@ function generateMeasures(s, baseline) {
   // UA_delta_c is only passed by the air-leakage measures, whose conductance differs
   // between seasons because specific infiltration does. Conduction measures move both
   // sides by the same UA, so the second argument defaults to the first.
-  const savAnnual = (UA_delta, UA_delta_c, qfDelta) => {
+  // pre is the UA and monthly free heat already removed by measures ahead of this
+  // one in the sequence. Both runs start from that shell, so air sealing and
+  // insulation interact only through the balance point they share.
+  const savAnnual = (UA_delta, UA_delta_c, qfDelta, pre) => {
     const dC = UA_delta_c != null ? UA_delta_c : UA_delta;
-    const vb = baseline.vbdh;
+    let vb = baseline.vbdh;
+    if (vb && pre) {
+      vb = { ...vb, blc_h: vb.blc_h - pre.h, blc_c: vb.blc_c - pre.c,
+             qfree: pre.qf ? vb.qfree.map((q, m) => q - (+pre.qf[m] || 0)) : vb.qfree };
+    }
     let btuH, btuC;
     if (vb) {
       // NEAT prices an envelope measure by re-running the degree-hour
@@ -8468,6 +8580,7 @@ function generateMeasures(s, baseline) {
     const _ventOk = _v622.control === 'continuous' && (+_v622.cfm || 0) >= _reqCfm;
     const _ventDep = _ventOk ? '' : ` — REQUIRES continuous 62.2 ventilation (${_reqCfm} CFM); no ventilation-fan line in ${pricingLabel()}, fan+controls cost NOT included`;
     upgrades.push({ name:'Air seal to 3 ACH50', measureType:'air_sealing', cost, annSave,
+      _sav: [ua_delta, ua_delta_c, null],
       costEst: !_asElig, programEligible: _asElig ? undefined : false, scopeGap: !_ventOk || undefined,
       costSrc:`${_asHrs.toFixed(1)} crew-hr × $${_asRate.toFixed(2)}/hr at ${_asCfmHr} CFM50/hr (${_asLine})${_asElig ? '' : ` — no air-sealing line at all under ${pricingLabel()}`}${_ventDep}`,
       note:`${baseline.air_leak.ach50.toFixed(1)} → 3.0 ACH50, ${Math.round(cfmTotal - cfm50_target)} CFM50 to close in ${_asHrs.toFixed(1)} hr, life=7yr${_ventOk ? '' : `, 62.2 fan dependency unpriced`}`,
@@ -8497,6 +8610,7 @@ function generateMeasures(s, baseline) {
     const [_bbRate, _bbElig] = catRate('balloon_blocking_lf');
     upgrades.push({ name:'Attic-edge blocking at open stud bays', measureType:'air_sealing',
       cost: _perim * _bbRate, annSave: savAnnual(1.1 * _dCfmNat, 1.1 * _dCfmNat_c),
+      _sav: [1.1 * _dCfmNat, 1.1 * _dCfmNat_c, null],
       costEst: !_bbElig, programEligible: _bbElig ? undefined : false,
       costSrc:`${Math.round(_perim)} ln ft × $${_bbRate.toFixed(2)}/lf — balloon framing blocking${_bbElig ? '' : ` — no blocking line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
       note:`Balloon framing: cap open bays at the top plate before attic insulation, life=7yr`,
@@ -8506,8 +8620,8 @@ function generateMeasures(s, baseline) {
   // Per-assembly insulation upgrades
   // 7a: dense-pack targets recorded per assembly so a later CI measure on the
   // SAME wall prices its marginal against the dense-packed R, not the as-found
-  // R. The loadFrac walk below handles cross-measure load overlap in dollar
-  // space; same-surface overlap is exact UA arithmetic and is done here.
+  // R. The sequence walk below re-prices cross-measure overlap through the shared
+  // balance point; same-surface overlap is exact UA arithmetic and is done here.
   const _dpTargetR = {};
   s.structures.forEach(st => {
     st.assemblies.forEach(a => {
@@ -8548,7 +8662,7 @@ function generateMeasures(s, baseline) {
         const _bafCost = _bafN * (_bafRate || 0);
         const cost = _an * _atRate + _bafCost;
         upgrades.push({ name:`Attic insulation → R-60 — ${st.name}/${a.name}`, measureType:'attic_insulation',
-          cost, annSave,
+          cost, annSave, _sav: [ua_delta, null, null],
           costEst: !_atElig, programEligible: _atElig ? undefined : false,
           costSrc:`${Math.round(_an)} sf × $${_atRate.toFixed(2)}/sf — R-60 (18") unrestricted settled cellulose${_bafN ? ` + ${_bafN} eave baffles × $${(_bafRate||0).toFixed(2)}/ea (${_spKey}" OC)` : ''}${_atElig ? '' : ` — no R-value-labeled attic cellulose line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
           note:`Effective R-${er.r_eff.toFixed(0)} → R-60 loose-fill cellulose over ${Math.round(_an)} sf net${_bafN ? `, incl. ${_bafN} eave vent baffles` : ''}, life=25yr${_abNote}`,
@@ -8594,7 +8708,7 @@ function generateMeasures(s, baseline) {
           const _rate = _rate0 ?? catRate('wall_dp_sf', 'vinyl')[0];
           const cost = _an * _rate;
           upgrades.push({ name:`Wall dense-pack — ${st.name}/${a.name}`, measureType:'wall_insulation',
-            cost, annSave,
+            cost, annSave, _sav: [ua_delta, null, _qfLost],
             costEst: !_wdElig, programEligible: _wdElig ? undefined : false,
             costSrc:`${Math.round(_an)} sf net × $${_rate.toFixed(2)}/sf — dense-pack cellulose, ${_sid.replace(/_/g,' ')} siding${_wdElig ? '' : ` — no siding-keyed wall dense-pack line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
             note:`Eff R-${er.r_eff.toFixed(0)} → R-${target_r.toFixed(0)}${target_lbl}, ${Math.round(_an)} sf net of openings, life=20yr`,
@@ -8607,14 +8721,24 @@ function generateMeasures(s, baseline) {
     st.windows.forEach(w => {
       if (w.kind!=='window' && w.kind!=='skylight') return;
       const fu = fenU(w);
-      if (fu.u > 0.27 && (+w.area)*(+w.count||1) > 0) {
-        const u_new = 0.22;
+      const _wt = getFenestration('FEN.WIN.TRIPLE_VINYL_LOWE_ARGON');
+      if (_wt && fu.u > 0.27 && (+w.area)*(+w.count||1) > 0) {
+        const u_new = _wt.u;
         const total_area = (+w.area||0) * (+w.count||1);
         const ua_delta = (fu.u - u_new) * total_area;
-        const annSave = savAnnual(ua_delta);
+        // Free-heat debit. The baseline books this glass as solar aperture
+        // SHGC x A (beam behind the shade factor, diffuse unshaded), so the new
+        // unit's lower SHGC removes winter gain and summer load from the same
+        // monthly series computeAudit used.
+        const _o = w.orientation || 'N';
+        const _shd = w.ext_shade==='overhang' ? 0.7 : w.ext_shade==='awning' ? 0.5 : 1.0;
+        const _dShgc = (fu.shgc || 0) - _wt.shgc;
+        const _swm = (sm => sm && (sm[_o] || sm.N))(epwSolarMonth(baseline.vbdh && baseline.vbdh.code));
+        const _qfLost = _swm && _dShgc ? _swm.map(p => _dShgc * total_area * (_shd * (+p[0] || 0) + (+p[1] || 0)) / 24) : null;
+        const annSave = savAnnual(ua_delta, null, _qfLost);
         const cost = total_area * 42;
-        upgrades.push({ name:`${w.orientation}-facing windows U-${fu.u.toFixed(2)}→0.22 — ${st.name}/${w.name}`,
-          measureType:'window_replacement', cost, annSave, costEst:true, programEligible:false,
+        upgrades.push({ name:`${w.orientation}-facing windows U-${fu.u.toFixed(2)}→${u_new.toFixed(2)} — ${st.name}/${w.name}`,
+          measureType:'window_replacement', cost, annSave, _sav: [ua_delta, null, _qfLost], costEst:true, programEligible:false,
           costSrc:'Screening estimate $42/sf. The schedule prices basement window replacement only; whole-window replacement is not a program line.',
           note:`Triple-pane Low-E argon (FEN.WIN.TRIPLE_VINYL_LOWE_ARGON), life=20yr`,
           cite:'NFRC 100/200' });
@@ -8689,15 +8813,27 @@ function generateMeasures(s, baseline) {
   // holds because every savings term below is linear in load at a fixed rate.
   const envCost = (+baseline.annual.heat_cost || 0) + (+baseline.annual.cool_cost || 0);
   let loadFrac = 1, ductEffCur = ductEff;
+  let pre = { h: 0, c: 0, qf: null };
   upgrades.forEach(u => {
     let f = 1;
     if (SHELL.has(u.measureType)) {
-      // Two derates stack. loadFrac is the share of the baseline load still on the
-      // table after every earlier shell measure took its cut, and a measure can only
-      // save against load that is still there. The duct term is second: savings were
-      // priced at the baseline duct efficiency, so once the ducts are tight, less of
-      // the load this measure removes was being lost anyway.
-      f = loadFrac * (ductEff / ductEffCur);
+      // A shell measure is re-priced against the shell the measures ahead of it
+      // left: their UA and free-heat loss come off both degree-hour runs. Infiltration
+      // (1.08 x CFM x dT) and conduction (U x A x dT) are separate terms of the BLC,
+      // so sealing ahead of insulation shrinks the attic's saving only by the
+      // balance-point shift, never by the dollar share air sealing took. The duct
+      // term is second: savings were priced at the baseline duct efficiency, so once
+      // the ducts are tight, less of the load this measure removes was being lost.
+      let fe = loadFrac;
+      if (u._sav && baseline.vbdh) {
+        const [d, dc, qf] = u._sav;
+        fe = u.annSaveStandalone > 0 ? savAnnual(d, dc, qf, pre) / u.annSaveStandalone : 1;
+        pre = { h: pre.h + d, c: pre.c + (dc != null ? dc : d),
+                qf: qf ? (pre.qf ? pre.qf.map((q, m) => q + (+qf[m] || 0)) : qf.slice()) : pre.qf };
+      } else if (u._sav) {
+        fe = 1;   // fixed-base degree days are linear in UA: no balance point to share
+      }
+      f = fe * (ductEff / ductEffCur);
     } else if (u.measureType === 'duct_insulation') {
       // Duct savings scale with whatever load still runs through the ducts.
       f = loadFrac;
@@ -9247,10 +9383,17 @@ function syncFloorsToGeometry() {
   primary.geometry.stories = Math.min(3, state.meta.floors_count || 1);
   renderAll();
 }
-function syncYearBuiltToBucket(yr) {
+// el is passed from oninput: update the sibling bucket select in place. A full
+// renderAll per keystroke rebuilt the form under the cursor and threw the scroll.
+function syncYearBuiltToBucket(yr, el) {
   if (!yr || yr < 1800 || yr > 2030) return;
   state.meta.year_built = yr;
   state.meta.vintage_bucket = yr < 1950 ? 'pre-1950' : yr < 1975 ? '1950-1974' : yr < 1980 ? '1975-1979' : yr < 2000 ? '1980-1999' : yr < 2010 ? '2000-2009' : yr < 2018 ? '2010-2017' : yr < 2023 ? '2018-2022' : '2023+';
+  if (el) {
+    const sel = el.closest('.field') && el.closest('.field').querySelector('select');
+    if (sel) sel.value = state.meta.vintage_bucket;
+    return;
+  }
   renderAll();
 }
 
@@ -9491,6 +9634,7 @@ function renderAll() {
                stepBar(12, N, 'Blower Door / Air Leakage') + renderAirLeak() +
                stepBar(13, N, 'Heat Pump Scenario') + renderHPScenario() +
                renderSurveyActions();
+  const _view = captureFormView($('inputPanel'));
   $('inputPanel').innerHTML = html;
   // Hook up section toggles
   document.querySelectorAll('.sec-hdr').forEach(h => {
@@ -9512,6 +9656,40 @@ function renderAll() {
   updateExpandCollapseBtn();
   updateSectionDots();
   paintProvenance();
+  restoreFormView($('inputPanel'), _view);
+}
+
+// renderAll swaps the whole form's innerHTML, which drops focus and lets scroll
+// anchoring settle on whatever node now sits at the old offset. Capture scroll on
+// every scrolling ancestor plus the focused control, then put both back. The
+// control is matched by its handler attributes (they embed the row id and field
+// key) and its ordinal among identical matches, so a field added or removed above
+// it does not move focus onto a neighbour.
+const _FORM_CTL = 'input,select,textarea,button';
+function _ctlSig(el) {
+  return el.tagName + '|' + (el.getAttribute('onchange') || '') + '|' + (el.getAttribute('oninput') || '') + '|' + (el.getAttribute('onclick') || '');
+}
+function captureFormView(panel) {
+  const scrollers = [];
+  for (let n = panel; n; n = n.parentElement) if (n.scrollTop) scrollers.push([n, n.scrollTop]);
+  const se = document.scrollingElement || document.documentElement;
+  scrollers.push([se, se.scrollTop]);
+  const a = document.activeElement;
+  if (!a || !panel.contains(a)) return { scrollers, sig: null };
+  const sig = _ctlSig(a);
+  const nth = Array.prototype.filter.call(panel.querySelectorAll(_FORM_CTL), el => _ctlSig(el) === sig).indexOf(a);
+  const sel = a.selectionStart != null ? [a.selectionStart, a.selectionEnd] : null;
+  return { scrollers, sig, nth, sel };
+}
+function restoreFormView(panel, v) {
+  if (v.sig) {
+    const el = Array.prototype.filter.call(panel.querySelectorAll(_FORM_CTL), x => _ctlSig(x) === v.sig)[v.nth];
+    if (el) {
+      el.focus({ preventScroll: true });
+      if (v.sel && el.selectionStart != null) el.setSelectionRange(v.sel[0], v.sel[1]);
+    }
+  }
+  v.scrollers.forEach(([n, t]) => { n.scrollTop = t; });
 }
 
 /* ── Accessible names (work-list 9, gclaw 1531623341629374715) ───────────────
@@ -9570,8 +9748,18 @@ function linkFieldLabels(root) {
 // "Fix N errors" header button: jumps straight to the first section with a validation error.
 // Eliminates the extra tap of opening the jump-to-step dropdown and scanning for a ✗ prefix.
 function jumpToFirstError() {
-  const first = (window._lastIssues || []).find(i => i.sev === 'error' && i.sec);
-  if (first) jumpToSection(first.sec);
+  const issues = window._lastIssues || [];
+  const first = issues.find(i => i.sev === 'error' && i.sec) || issues.find(i => i.sec);
+  if (!first) return;
+  jumpToSection(first.sec);
+  // Land on the offending box, not only the section header: the first input the
+  // browser itself flags (min/max/required), else the first empty numeric field.
+  const hdr = document.querySelector(`.sec-hdr[data-seckey="${first.sec}"]`);
+  const body = hdr && hdr.nextElementSibling;
+  if (!body) return;
+  const target = body.querySelector('input:invalid, select:invalid')
+    || Array.from(body.querySelectorAll('input[type="number"]')).find(el => el.value === '' && !el.disabled);
+  if (target) setTimeout(() => { target.focus({ preventScroll: false }); target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350);
 }
 
 // Jump-to-section quick-nav: populates the toolbar select after each renderAll()
@@ -9925,8 +10113,9 @@ function renderClimate() {
   const stations = ENVELOPE_DATA.ma_stations;
   const towns = getMaTowns();
   const locked = state.climate.station && !state.climate.manual_override;
-  const stn = locked ? (getStation(state.climate.station) || {label:'Unknown station'}) : null;
-  const stnSrc = stn ? stn.label : '';
+  const stn = state.climate.station ? (getStation(state.climate.station) || {label:'Unknown station'}) : null;
+  const stnSrc = stn ? stn.label + (locked ? '' : ' · manual override') : '';
+  const czBadge = state.climate.cz ? `<div class="climate-badge cz-badge" title="ASHRAE 169-2020 Climate Zone" style="border-color:var(--accent)"><span class="cb-label">Climate zone</span><span class="cb-value" style="font-size:20px;letter-spacing:-.5px">CZ ${state.climate.cz}</span></div>` : '';
   const fmtN = n => Number(n).toLocaleString();
 
   const lockedFields = locked ? `
@@ -9939,10 +10128,12 @@ function renderClimate() {
         <span class="cb-label">Htg design</span><span class="cb-value">${state.climate.odt_h}\u00b0F</span></div>
       <div class="climate-badge" title="1% ASHRAE cooling design temperature">
         <span class="cb-label">Clg design</span><span class="cb-value">${state.climate.odt_c}\u00b0F</span></div>
-      ${state.climate.cz ? `<div class="climate-badge cz-badge" title="ASHRAE 169-2020 Climate Zone" style="border-color:var(--accent)"><span class="cb-label">Climate zone</span><span class="cb-value" style="font-size:20px;letter-spacing:-.5px">CZ\u2009${state.climate.cz}</span></div>` : ''}
+      ${czBadge}
     </div>
     <div class="climate-unlock"><a onclick="unlockClimate()">\u270e Manual override</a></div>
   ` : `
+    ${czBadge ? `<div class="climate-badges">${czBadge}</div>` : ''}
+    ${state.climate.station ? `<div class="climate-unlock"><a onclick="restoreClimate()">\u21ba Restore station values</a></div>` : ''}
     <div class="row3">
       <div class="field"><label>HDD\u2086\u2085 ${tip('Heating degree-days, base 65\u00b0F. NOAA Climate Normals.')}</label>
         <input type="number" inputmode="decimal" value="${state.climate.hdd}" onchange="state.climate.hdd=+this.value;recalc()"></div>
@@ -9973,11 +10164,11 @@ function renderClimate() {
     </div>
     ${lockedFields}
     <div class="field"><label>Heating setpoint \u00b0F ${tip('Indoor dry-bulb used for the heating design \u0394T.')}</label>
-      <input type="number" inputmode="decimal" value="${state.climate.t_in}" onchange="state.climate.t_in=+this.value;recalc()"></div>
+      <input type="number" inputmode="decimal" min="50" max="85" value="${state.climate.t_in}" onchange="state.climate.t_in=numGuard(this.value,this,50,85,state.climate.t_in||70);recalc()"></div>
     <div class="field"><label>Cooling setpoint \u00b0F ${tip('Indoor dry-bulb used for the cooling design \u0394T.')}</label>
-      <input type="number" inputmode="decimal" value="${state.climate.t_in_c != null ? state.climate.t_in_c : 75}" onchange="state.climate.t_in_c=+this.value;recalc()"></div>
+      <input type="number" inputmode="decimal" min="60" max="90" value="${state.climate.t_in_c != null ? state.climate.t_in_c : 75}" onchange="state.climate.t_in_c=numGuard(this.value,this,60,90,state.climate.t_in_c||75);recalc()"></div>
     <div class="field"><label>Indoor design RH % ${tip('Indoor relative humidity at cooling design, used for the latent load.')}</label>
-      <input type="number" inputmode="decimal" min="30" max="70" value="${state.climate.rh_in_c != null ? state.climate.rh_in_c : 50}" onchange="state.climate.rh_in_c=+this.value;recalc()"></div>
+      <input type="number" inputmode="decimal" min="30" max="70" value="${state.climate.rh_in_c != null ? state.climate.rh_in_c : 50}" onchange="state.climate.rh_in_c=numGuard(this.value,this,30,70,state.climate.rh_in_c||50);recalc()"></div>
   `);
 }
 function unlockClimate() {
@@ -9985,6 +10176,13 @@ function unlockClimate() {
     state.climate.manual_override = true;
     renderAll();
   }
+}
+function restoreClimate() {
+  const s = getStation(state.climate.station);
+  if (!s) return;
+  Object.assign(state.climate, { manual_override:false, cz:s.cz, hdd:s.hdd, cdd:s.cdd, odt_h:s.odt_h, odt_c:s.odt_c,
+    mcwb:s.mcwb, mcwb_db:s.mcwb_db, elev_ft:s.elev_ft });
+  renderAll(); recalc();
 }
 function _matchTown(val) {
   const v = (val || '').trim();
@@ -10056,10 +10254,10 @@ function renderBuilding() {
       <div class="field"><label>Fuel account ID ${tip('Utility account number for primary fuel.')}</label>
         <input type="text" value="${m.fuel_account_id||''}" placeholder="Account #" onchange="state.meta.fuel_account_id=this.value"></div>
       <div class="field"><label>Contact phone</label>
-        <input type="text" value="${m.contact_phone||''}" placeholder="(555) 123-4567" onchange="state.meta.contact_phone=this.value"></div>
+        <input type="tel" value="${m.contact_phone||''}" placeholder="(555) 123-4567" onchange="state.meta.contact_phone=this.value"></div>
     </div>
     <div class="field"><label>Contact email</label>
-      <input type="text" value="${m.contact_email||''}" placeholder="resident@example.com" onchange="state.meta.contact_email=this.value"></div>
+      <input type="email" value="${m.contact_email||''}" placeholder="resident@example.com" onchange="state.meta.contact_email=this.value"></div>
     <div class="row4">
       <div class="field"><label>Rooms ${tip('Total room count excluding bathrooms.')}</label>
         <select onchange="state.meta.rooms_count=+this.value;renderAll()">
@@ -10077,7 +10275,7 @@ function renderBuilding() {
         </select>
       </div>
       <div class="field"><label>Bedrooms ${tip('Drives the ASHRAE 62.2 ventilation requirement. Blank = estimated as rooms minus three.')}</label>
-        <input type="number" min="1" max="12" step="1" value="${m.bedrooms || ''}" placeholder="~${Math.max(1, (m.rooms_count || 6) - 3)} est." onchange="state.meta.bedrooms=this.value===''?null:+this.value;renderAll();recalc()">
+        <input type="number" min="1" max="12" step="1" value="${m.bedrooms || ''}" placeholder="~${Math.max(1, (m.rooms_count || 6) - 3)} est." onchange="state.meta.bedrooms=this.value===''?null:numGuard(this.value,this,1,12,state.meta.bedrooms||3);renderAll();recalc()">
       </div>
     </div>
     <div class="row2">
@@ -10122,7 +10320,7 @@ function renderBuilding() {
     <div class="row3">
       <div class="field"><label>Year-built bucket ${tip('Picks typical assemblies for that era of MA construction. Type the exact year above to auto-select the bucket.')}</label>
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
-          <input type="number" inputmode="decimal" value="${m.year_built||1970}" min="1800" max="2025" placeholder="Exact year" style="width:90px;flex-shrink:0" oninput="syncYearBuiltToBucket(+this.value)">
+          <input type="number" inputmode="decimal" value="${m.year_built||1970}" min="1800" max="2025" placeholder="Exact year" style="width:90px;flex-shrink:0" oninput="syncYearBuiltToBucket(+this.value,this)" onchange="syncYearBuiltToBucket(+this.value)">
           <span style="font-size:10px;color:var(--muted)">→ auto-selects bucket</span>
         </div>
         <!-- pre-1950 seeds 1940, not 1925: the bucket midpoint must sit ABOVE the
@@ -10217,6 +10415,12 @@ function renderExteriorObservations() {
       ${chk('missing_siding', 'Missing or damaged siding', 'Areas of missing, loose, or deteriorated siding observed.')}
       ${chk('gutters_downspouts_ok', 'Gutters/downspouts OK', 'Gutters and downspouts present and functioning. Uncheck if absent or damaged.')}
       ${chk('downspout_extensions_needed', 'Downspout extensions needed', 'Downspouts discharge too close to foundation; extensions recommended.')}
+    </div>
+    <div class="row4" style="margin-top:4px">
+      <div class="field"><label>Siding type</label>
+        <select onchange="state.exterior_observations.siding_type=this.value;renderAll()">
+          ${[['','--'],['vinyl','Vinyl'],['wood','Wood'],['fiber_cement','Fiber cement'],['brick','Brick'],['stucco','Stucco'],['metal','Metal'],['asphalt_shingle','Asphalt shingle'],['mixed','Mixed']].map(([v,l])=>`<option value="${v}" ${eo.siding_type===v?'selected':''}>${l}</option>`).join('')}
+        </select></div>
     </div>
     <div class="struct-subhdr">Environmental concerns</div>
     <div class="ext-obs-group">
@@ -10330,9 +10534,9 @@ function renderStructure(st) {
         <input type="number" inputmode="decimal" step="1" min="0" value="${g.perimeter||''}" placeholder="auto from area" onchange="setGeom('${st.id}','perimeter',+this.value)"></div>
       ` : `
       <div class="field"><label>Footprint length (ft) ${tip('The longer footprint dimension. Set which compass axis it runs on with Long-wall orientation below; wall areas follow from that.')}</label>
-        <input type="number" inputmode="decimal" step="0.5" min="0" value="${g.length||50}" onchange="setGeom('${st.id}','length',+this.value)"></div>
+        <input type="number" inputmode="decimal" step="0.5" min="5" max="500" value="${g.length||50}" onchange="setGeom('${st.id}','length',numGuard(this.value,this,5,500,((findStruct('${st.id}')||{}).geometry||{}).length||50))"></div>
       <div class="field"><label>Footprint width (ft)</label>
-        <input type="number" inputmode="decimal" step="0.5" min="0" value="${g.width||30}" onchange="setGeom('${st.id}','width',+this.value)"></div>
+        <input type="number" inputmode="decimal" step="0.5" min="5" max="500" value="${g.width||30}" onchange="setGeom('${st.id}','width',numGuard(this.value,this,5,500,((findStruct('${st.id}')||{}).geometry||{}).width||30))"></div>
       `}
     </div>
     <div class="row3">
@@ -10342,7 +10546,7 @@ function renderStructure(st) {
         </select>
       </div>
       <div class="field"><label>Ceiling height (ft) ${tip('Finished floor to finished ceiling, per floor. Type any value — 7, 7.5, 8.25, whatever you measured. For a cathedral or tray ceiling use the volume-weighted average.')}</label>
-        <input type="number" inputmode="decimal" step="0.25" min="5" max="30" value="${g.wall_height||8}" onchange="setGeom('${st.id}','wall_height',+this.value)"></div>
+        <input type="number" inputmode="decimal" step="0.25" min="5" max="30" value="${g.wall_height||8}" onchange="setGeom('${st.id}','wall_height',numGuard(this.value,this,5,30,${g.wall_height||8}))"></div>
       <div class="field"><label>Foundation</label>
         <select onchange="setGeom('${st.id}','basement',this.value)">
           ${[['unconditioned','Unheated basement / crawl'],['conditioned','Conditioned basement'],['none','Slab on grade']].map(([v,l])=>`<option value="${v}" ${(g.basement||'unconditioned')===v?'selected':''}>${l}</option>`).join('')}
@@ -10361,28 +10565,29 @@ function renderStructure(st) {
 
     <div class="row2">
       <div class="field"><label>Conditioned ft² (auto / override)</label>
-        <input type="number" inputmode="decimal" value="${st.cond_floor_area}" onchange="setStruct('${st.id}','cond_floor_area',+this.value)"></div>
+        <input type="number" inputmode="decimal" min="100" max="20000" value="${st.cond_floor_area}" onchange="setStruct('${st.id}','cond_floor_area',numGuard(this.value,this,100,20000,(findStruct('${st.id}')||{}).cond_floor_area||1500))"></div>
       <div class="field"><label>Conditioned volume ft³</label>
-        <input type="number" inputmode="decimal" value="${st.cond_volume}" onchange="setStruct('${st.id}','cond_volume',+this.value)"></div>
+        <input type="number" inputmode="decimal" min="500" max="200000" value="${st.cond_volume}" onchange="setStruct('${st.id}','cond_volume',numGuard(this.value,this,500,200000,(findStruct('${st.id}')||{}).cond_volume||12000))"></div>
     </div>
     ${(()=>{const _ca=+st.cond_floor_area||0,_wh=+(g.wall_height)||8,_cv=+st.cond_volume||0;if(!_ca||!_wh)return'';const _sv=Math.round(_ca*_wh);if(!_cv)return`<div class="unit" style="margin-top:2px">Volume from area × ceiling: <strong style="color:var(--accent)">${_sv.toLocaleString()} ft³</strong> (${Math.round(_ca).toLocaleString()} ft² × ${_wh} ft) — <button onclick="setStruct('${st.id}','cond_volume',${_sv});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill</button></div>`;const _diff=Math.abs(_cv-_sv)/_sv;if(_diff<=0.10)return`<div class="unit" style="margin-top:2px;color:var(--muted)">Volume consistent with area × ceiling height ✓</div>`;const _col=_diff<=0.25?'var(--warn)':'var(--bad)',_dir=_cv>_sv?'above':'below';return`<div class="unit" style="margin-top:2px" title="Expected: ${_ca.toLocaleString()} ft² × ${_wh} ft ceiling = ${_sv.toLocaleString()} ft³. The entered volume diverges — if you manually overrode conditioned area, sync the volume to match.">Volume vs. area × ceiling: <strong style="color:${_col}">${_cv.toLocaleString()} ft³</strong> is ${Math.round(_diff*100)}% ${_dir} expected ${_sv.toLocaleString()} ft³ — <button onclick="setStruct('${st.id}','cond_volume',${_sv});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">sync to ${_sv.toLocaleString()} ft³</button></div>`;})()}
 
     <div class="struct-subhdr">Air leakage</div>
     <div class="row2">
       <div class="field"><label>Source ${tip('If you have a blower-door reading, choose Tested. Otherwise pick the qualitative descriptor and we estimate ACH50.')}</label>
-        <select onchange="setStruct('${st.id}','leak_estimate',this.value);applyQualitativeLeak('${st.id}');recalc()">
+        <select onchange="setStruct('${st.id}','leak_estimate',this.value);applyQualitativeLeak('${st.id}');renderAll();recalc()">
           ${[['tested','Tested with blower-door (CFM50 below)'],['estimated','Estimate from feel / vintage']].map(([v,l])=>`<option value="${v}" ${(st.leak_estimate||'tested')===v?'selected':''}>${l}</option>`).join('')}
         </select>
       </div>
       <div class="field"><label>Qualitative ${tip('Used only when estimate is selected.')}</label>
-        <select onchange="setStruct('${st.id}','leak_qualitative',this.value);applyQualitativeLeak('${st.id}');recalc()" ${(st.leak_estimate||'tested')==='tested'?'disabled style=opacity:0.4':''}>
-          ${[['very_drafty','Very drafty (~ACH50 18)'],['drafty','Drafty (~ACH50 12)'],['typical','Typical (~ACH50 7)'],['sealed','Weather-sealed (~ACH50 4)'],['tight','Tight modern (~ACH50 3)'],['passive_house','Passive House (~ACH50 0.6)']].map(([v,l])=>`<option value="${v}" ${(st.leak_qualitative||'typical')===v?'selected':''}>${l}</option>`).join('')}
+        <select onchange="setStruct('${st.id}','leak_qualitative',this.value);applyQualitativeLeak('${st.id}');renderAll();recalc()" ${(st.leak_estimate||'tested')==='tested'?'disabled style=opacity:0.4':''}>
+          <option value="" ${st.leak_qualitative?'':'selected'}>— select —</option>
+          ${[['very_drafty','Very drafty (~ACH50 18)'],['drafty','Drafty (~ACH50 12)'],['typical','Typical (~ACH50 7)'],['sealed','Weather-sealed (~ACH50 4)'],['tight','Tight modern (~ACH50 3)'],['passive_house','Passive House (~ACH50 0.6)']].map(([v,l])=>`<option value="${v}" ${st.leak_qualitative===v?'selected':''}>${l}</option>`).join('')}
         </select>
       </div>
     </div>
     <div class="row2">
       <div class="field"><label>CFM50 (auto from qualitative, or override)</label>
-        <input type="number" inputmode="decimal" value="${st.cfm50}" onchange="setStruct('${st.id}','cfm50',+this.value)"></div>
+        <input type="number" inputmode="decimal" min="10" max="50000" value="${st.cfm50}" onchange="setStruct('${st.id}','cfm50',numGuard(this.value,this,10,50000,(findStruct('${st.id}')||{}).cfm50||300))"></div>
       <div class="field"><label>Exposure</label>
         <select onchange="setStruct('${st.id}','n_factor',+this.value)">
           ${[[20,'Sheltered (woods, urban)'],[17,'Average (suburban)'],[14,'Two-story average'],[12,'Exposed (coastal/open)']].map(([v,l])=>`<option value="${v}" ${st.n_factor===v?'selected':''}>${l}</option>`).join('')}
@@ -10504,7 +10709,7 @@ function renderMeasPanel(stId, a, er) {
 function renderWinRow(stId, w) {
   const fu = fenU(w);
   const presets = ENVELOPE_DATA.fenestration.filter(p => {
-    if (w.kind==='door') return p.type==='door';
+    if (w.kind==='door') return p.type==='door' && (p.id!==STORM_DOOR_PRESET || w.preset===STORM_DOOR_PRESET);
     if (w.kind==='skylight') return p.type==='skylight';
     return p.type==='window' || p.type==='sliding_glass';
   });
@@ -10514,7 +10719,7 @@ function renderWinRow(stId, w) {
     <td class="cell-wide" data-label="Name"><input type="text" value="${w.name||''}" style="width:90px" onchange="setWin('${stId}','${w.id}','name',this.value)"></td>
     <td data-label="Kind"><select onchange="setWin('${stId}','${w.id}','kind',this.value)" style="min-width:55px">
       ${['window','door','skylight'].map(k=>`<option value="${k}" ${w.kind===k?'selected':''}>${k}</option>`).join('')}
-    </select></td>
+    </select>${w.kind==='door'?`<label class="storm-chk"><input type="checkbox" ${w.storm?'checked':''} onchange="setWin('${stId}','${w.id}','storm',this.checked)"> storm</label>`:''}</td>
     <td data-label="Facing"><select onchange="setWin('${stId}','${w.id}','orientation',this.value)" style="min-width:55px">
       ${['N','NE','E','SE','S','SW','W','NW','H'].map(o=>`<option value="${o}" ${w.orientation===o?'selected':''}>${o}</option>`).join('')}
     </select></td>
@@ -10626,19 +10831,19 @@ function renderCombustionTestRow(eq) {
       ${open ? `<div class="ctest-panel">
         <div class="row3">
           <div class="field"><label>Net Stack Temp (\u00B0F) ${tip('Flue gas temperature minus ambient air temperature. BPI-1100 \u00A76.4')}</label>
-            <input type="number" inputmode="decimal" value="${valOrBlank(ct.net_stack_temp)}" onchange="setCombustionTest('${eq.id}','net_stack_temp',this.value?+this.value:null)">${hints.nst||''}</div>
+            <input type="number" inputmode="decimal" placeholder="°F" value="${valOrBlank(ct.net_stack_temp)}" onchange="setCombustionTest('${eq.id}','net_stack_temp',this.value?+this.value:null)">${hints.nst||''}</div>
           <div class="field"><label>Smoke # (0\u20139) ${tip('Bacharach smoke scale reading. 0 = clean, 9 = heavy soot. Oil appliances only.')}</label>
-            <input type="number" inputmode="decimal" min="0" max="9" step="1" value="${valOrBlank(ct.smoke_number)}" onchange="setCombustionTest('${eq.id}','smoke_number',this.value?+this.value:null)">${hints.smk||''}</div>
+            <input type="number" inputmode="decimal" min="0" max="9" step="1" placeholder="0–9" value="${valOrBlank(ct.smoke_number)}" onchange="setCombustionTest('${eq.id}','smoke_number',this.value?+this.value:null)">${hints.smk||''}</div>
           <div class="field"><label>CO\u2082 (%) ${tip('Carbon dioxide concentration in flue gas.')}</label>
-            <input type="number" inputmode="decimal" step="0.1" value="${valOrBlank(ct.co2_pct)}" onchange="setCombustionTest('${eq.id}','co2_pct',this.value?+this.value:null)">${hints.co2||''}</div>
+            <input type="number" inputmode="decimal" step="0.1" placeholder="%" value="${valOrBlank(ct.co2_pct)}" onchange="setCombustionTest('${eq.id}','co2_pct',this.value?+this.value:null)">${hints.co2||''}</div>
         </div>
         <div class="row3">
           <div class="field"><label>O\u2082 (%) ${tip('Oxygen concentration in flue gas.')}</label>
-            <input type="number" inputmode="decimal" step="0.1" value="${valOrBlank(ct.o2_pct)}" onchange="setCombustionTest('${eq.id}','o2_pct',this.value?+this.value:null)">${hints.o2||''}</div>
+            <input type="number" inputmode="decimal" step="0.1" placeholder="%" value="${valOrBlank(ct.o2_pct)}" onchange="setCombustionTest('${eq.id}','o2_pct',this.value?+this.value:null)">${hints.o2||''}</div>
           <div class="field"><label>Draft (Pa) ${tip('Stack draft measured in the flue pipe. Negative values indicate proper updraft.')}</label>
-            <input type="number" inputmode="decimal" step="0.1" value="${valOrBlank(ct.draft_pa)}" onchange="setCombustionTest('${eq.id}','draft_pa',this.value?+this.value:null)">${hints.dft||''}</div>
+            <input type="number" inputmode="decimal" step="0.1" placeholder="Pa" value="${valOrBlank(ct.draft_pa)}" onchange="setCombustionTest('${eq.id}','draft_pa',this.value?+this.value:null)">${hints.dft||''}</div>
           <div class="field"><label>Combustion Eff. (%) ${tip('Steady-state combustion efficiency reading from analyzer.')}</label>
-            <input type="number" inputmode="decimal" step="0.1" value="${valOrBlank(ct.combustion_eff)}" onchange="setCombustionTest('${eq.id}','combustion_eff',this.value?+this.value:null)">${hints.cef||''}</div>
+            <input type="number" inputmode="decimal" step="0.1" placeholder="%" value="${valOrBlank(ct.combustion_eff)}" onchange="setCombustionTest('${eq.id}','combustion_eff',this.value?+this.value:null)">${hints.cef||''}</div>
         </div>
         ${ctSummary(ct, eq.fuel)}
       </div>` : ''}
@@ -10717,6 +10922,10 @@ function renderHVAC() {
         const fuels = all_e ? ['elec','wood','pellets'] : ['gas','elec','oil','propane','kerosene','wood','pellets','coal'];
         const _d = HVAC_DEFAULTS.heating[eq.type] || {};
         const effLabel = _d.label || 'AFUE';
+        // Eff carries three different units depending on equipment type, so the guard
+        // range follows the label. AFUE/EFF are fractions (fireplace_open is the 0.05
+        // floor, electric_furnace the 1.00 ceiling); HSPF and COP are ratios.
+        const _effRange = effLabel === 'HSPF' ? [4, 16] : (effLabel === 'COP' ? [1, 6] : [0.05, 1]);
         const _open = eqIsOpen('heating', eq.id);
         const _tLbl = (heatGroups.reduce((a,g)=>a.concat(g[1]),[]).find(o=>o[0]===eq.type) || [0, String(eq.type).replace(/_/g,' ')])[1];
         return eqHdrRow('heating', eq.id, 7, eq.name || 'Heating', _tLbl, [
@@ -10739,7 +10948,7 @@ function renderHVAC() {
             ${[15000,20000,30000,40000,60000,80000,100000,120000,150000,200000].map(b=>`<option value="${b}" ${(+eq.capacity_btuh)===b?'selected':''}>${(b/1000).toFixed(0)} kBTU/h</option>`).join('')}
             <option value="${+eq.capacity_btuh}" ${[15000,20000,30000,40000,60000,80000,100000,120000,150000,200000].includes(+eq.capacity_btuh)?'':'selected'}>Custom: ${+eq.capacity_btuh}</option>
           </select></td>
-          <td data-label="Eff (${effLabel})"><input type="number" inputmode="decimal" value="${eq.eff}" step="${effLabel==='AFUE'||effLabel==='EFF'?'0.01':'0.1'}" style="width:60px" onchange="setHvac('heating','${eq.id}','eff',+this.value)" title="${effLabel}${_d.est?' — interpolated estimate, no published figure':''}"></td>
+          <td data-label="Eff (${effLabel})"><input type="number" inputmode="decimal" value="${eq.eff}" step="${effLabel==='AFUE'||effLabel==='EFF'?'0.01':'0.1'}" min="${_effRange[0]}" max="${_effRange[1]}" style="width:60px" onchange="setHvac('heating','${eq.id}','eff',numGuard(this.value,this,${_effRange[0]},${_effRange[1]},(((state.hvac.heating||[]).find(x=>x.id==='${eq.id}')||{}).eff)||${_d.eff||0.8}))" title="${effLabel}${_d.est?' — interpolated estimate, no published figure':''}"></td>
           <td class="cell-del" data-label="">${heatList.length>1?`<button class="del-btn" onclick="removeHvac('heating','${eq.id}')" aria-label="Delete heating equipment row" title="Delete this heating unit"><span aria-hidden="true">&#x2715;</span></button>`:''}</td>
         </tr>` + (_open ? renderCombustionTestRow(eq) : '');
       }).join('')}</tbody>
@@ -10815,7 +11024,7 @@ function renderHVAC() {
         <td class="cell-wide" data-label="Capacity (tons)"><select onchange="setHvac('cooling','${eq.id}','capacity_btuh',tonsToBtuh(this.value))">
           ${[1,1.5,2,2.5,3,3.5,4,5].map(t=>`<option value="${t}" ${Math.abs((+eq.capacity_btuh)-tonsToBtuh(t))<500?'selected':''}>${t} ton (${tonsToBtuh(t).toLocaleString()} BTU/h)</option>`).join('')}
         </select></td>
-        <td data-label="SEER2"><input type="number" inputmode="decimal" value="${eq.seer2}" step="0.5" style="width:60px" onchange="setHvac('cooling','${eq.id}','seer2',+this.value)"></td>
+        <td data-label="SEER2"><input type="number" inputmode="decimal" value="${eq.seer2}" step="0.5" min="8" max="30" style="width:60px" onchange="setHvac('cooling','${eq.id}','seer2',numGuard(this.value,this,8,30,(((state.hvac.cooling||[]).find(x=>x.id==='${eq.id}')||{}).seer2)||14))"></td>
         <td class="cell-del" data-label="">${coolList.length>1?`<button class="del-btn" onclick="removeHvac('cooling','${eq.id}')" aria-label="Delete cooling equipment row" title="Delete this cooling unit"><span aria-hidden="true">&#x2715;</span></button>`:''}</td>
       </tr>`;}).join('')}</tbody>
     </table></div>
@@ -10844,7 +11053,7 @@ function renderHVAC() {
             ${fuels.map(f=>`<option value="${f}" ${eq.fuel===f?'selected':''}>${FUEL_LABEL[f]||f}</option>`).join('')}
           </select></td>
           <td data-label="Cap (gal)"><input type="number" inputmode="decimal" value="${eq.capacity_gal}" style="width:60px" onchange="setHvac('dhw','${eq.id}','capacity_gal',+this.value)"></td>
-          <td data-label="EF / UEF"><input type="number" inputmode="decimal" value="${eq.ef}" step="0.05" style="width:60px" onchange="setHvac('dhw','${eq.id}','ef',+this.value)"></td>
+          <td data-label="EF / UEF"><input type="number" inputmode="decimal" value="${eq.ef}" step="0.05" style="width:60px" onchange="setHvac('dhw','${eq.id}','ef',numGuard(this.value,this,0.1,5,${+eq.ef||0.6}))"></td>
           <td class="cell-del" data-label="">${h.dhw.length>1?`<button class="del-btn" onclick="removeHvac('dhw','${eq.id}')" aria-label="Delete water heater row" title="Delete this water heater"><span aria-hidden="true">&#x2715;</span></button>`:''}</td>
         </tr>`;
       }).join('')}</tbody>
@@ -10870,10 +11079,10 @@ function renderHVAC() {
           ${[['none','None'],['exhaust_only','Exhaust only'],['supply_only','Supply only'],['balanced','Balanced (no recovery)'],['hrv','HRV'],['erv','ERV']].map(([v,l])=>`<option value="${v}" ${h.ventilation.type===v?'selected':''}>${l}</option>`).join('')}
         </select>
       </div>
-      <div class="field"><label>CFM ${tip(`Whole-house ventilation requirement: ${ashrae_req_cfm} CFM at ~${_q622h.nbr} bedrooms. Status: ${ashrae_cfm_label}.`)} <button onclick="state.hvac.ventilation.cfm=${ashrae_req_cfm};recalc()" title="Set CFM to the ASHRAE 62.2 requirement (${ashrae_req_cfm} CFM)" style="background:none;border:none;color:${ashrae_cfm_color};font-size:10px;line-height:1;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill ${ashrae_req_cfm}</button></label>
-        <input type="number" inputmode="decimal" value="${h.ventilation.cfm}" onchange="state.hvac.ventilation.cfm=+this.value;recalc()"></div>
+      <div class="field"><label>CFM ${tip(`Whole-house ventilation requirement: ${ashrae_req_cfm} CFM at ~${_q622h.nbr} bedrooms. Status: ${ashrae_cfm_label}.`)} <button onclick="state.hvac.ventilation.cfm=${ashrae_req_cfm};recalc()" title="Set CFM to the ASHRAE 62.2 requirement (${ashrae_req_cfm} CFM)" class="prefill-btn" style="color:${ashrae_cfm_color}">prefill ${ashrae_req_cfm}</button></label>
+        <input type="number" inputmode="decimal" min="0" max="5000" value="${h.ventilation.cfm}" onchange="state.hvac.ventilation.cfm=numGuard(this.value,this,0,5000,state.hvac.ventilation.cfm||0,true);recalc()"></div>
       <div class="field"><label>Recovery eff. ${tip('Sensible recovery efficiency for HRV/ERV. 0–1.')}</label>
-        <input type="number" inputmode="decimal" step="0.05" min="0" max="1" value="${h.ventilation.recovery_eff}" onchange="state.hvac.ventilation.recovery_eff=+this.value;recalc()"></div>
+        <input type="number" inputmode="decimal" step="0.05" min="0" max="1" value="${h.ventilation.recovery_eff}" onchange="state.hvac.ventilation.recovery_eff=numGuard(this.value,this,0,1,state.hvac.ventilation.recovery_eff||0,true);recalc()"></div>
     </div>
 
     <div class="struct-subhdr">Distribution</div>
@@ -10887,7 +11096,7 @@ function renderHVAC() {
         </select>
       </div>`;
       const _chk = `<div class="field"><label>Ductwork</label>
-        <label style="display:flex;align-items:center;gap:6px;font-size:12px;min-height:var(--field-h)"><input type="checkbox" ${_dd?'checked':''} onchange="setHasDucts(this.checked)"> Ducts present</label>
+        <label class="chk-inline"><input type="checkbox" ${_dd?'checked':''} onchange="setHasDucts(this.checked)"> Present</label>
       </div>`;
       if (!_dd) return `<div class="row2">${_chk}${_sel}</div>`;
       const _lm = {conditioned:0.98,partial_unconditioned:0.88,attic_or_crawl:0.78,attic_or_crawl_leaky:0.70};
@@ -10969,8 +11178,20 @@ function ductLeakVerdict(rate, side) {
 
 function setDist(key, val) {
   const numeric = key.indexOf('cfm25') === 0 || key.indexOf('duct_area') === 0;
-  state.hvac.distribution[key] = numeric ? ((val === '' || val === null) ? null : +val) : val;
+  if (numeric) {
+    const n = +val;
+    val = (val === '' || val === null || !Number.isFinite(n)) ? null : Math.max(0, n);
+  }
+  state.hvac.distribution[key] = val;
+  // The CFM25 / duct-area boxes are disabled until a test is selected, and only
+  // a re-render lifts the disabled attribute; recalc() alone left them dead. The
+  // same re-render paints a clamped number back into the box.
+  renderAll();
   recalc();
+  if (key === 'duct_test' && val !== 'untested') {
+    const el = document.getElementById('cfm25_supply');
+    if (el) el.focus();
+  }
 }
 
 function renderDuctLeakage(d, cfa) {
@@ -10993,7 +11214,7 @@ function renderDuctLeakage(d, cfa) {
         </select>
       </div>
       <div class="field"><label>Supply CFM25</label>
-        <input type="number" inputmode="decimal" min="0" value="${d.cfm25_supply==null?'':d.cfm25_supply}" ${tested?'':'disabled style=opacity:0.4'} onchange="setDist('cfm25_supply',this.value)"></div>
+        <input id="cfm25_supply" type="number" inputmode="decimal" min="0" value="${d.cfm25_supply==null?'':d.cfm25_supply}" ${tested?'':'disabled style=opacity:0.4'} onchange="setDist('cfm25_supply',this.value)"></div>
       <div class="field"><label>Return CFM25</label>
         <input type="number" inputmode="decimal" min="0" value="${d.cfm25_return==null?'':d.cfm25_return}" ${tested?'':'disabled style=opacity:0.4'} onchange="setDist('cfm25_return',this.value)"></div>
     </div>
@@ -11213,7 +11434,7 @@ function setASHRAEFan(idx, key, val) {
   if (!state.ashrae_62_2) state.ashrae_62_2 = {};
   if (!state.ashrae_62_2.fans) state.ashrae_62_2.fans = [];
   if (!state.ashrae_62_2.fans[idx]) state.ashrae_62_2.fans[idx] = { label:'', cfm_measured:null, replace:false, venting_upgrade:'', has_window:false };
-  if (key === 'cfm_measured') val = val === '' ? null : +val;
+  if (key === 'cfm_measured') val = (val === '' || !Number.isFinite(+val)) ? null : Math.max(0, Math.min(2000, +val));
   if (key === 'replace' || key === 'has_window') val = !!val;
   state.ashrae_62_2.fans[idx][key] = val;
 }
@@ -11361,9 +11582,9 @@ function renderASHRAE622() {
     <div class="struct-subhdr" style="margin-top:12px">REDCALC ventilation requirement ${tip('Reduced ventilation calculation. Enter the estimated value pre-work and the actual measured value after QCI.')}</div>
     <div class="row2">
       <div class="field"><label>Estimate (CFM)</label>
-        <input type="number" inputmode="decimal" min="0" value="${redEst}" placeholder="Pre-work estimate" onchange="state.ashrae_62_2.redcalc_estimate=this.value?+this.value:null"></div>
+        <input type="number" inputmode="decimal" min="0" value="${redEst}" placeholder="Pre-work estimate" onchange="state.ashrae_62_2.redcalc_estimate=this.value===''?null:numGuard(this.value,this,0,2000,0,true);renderAll()"></div>
       <div class="field"><label>Actual after QCI (CFM)</label>
-        <input type="number" inputmode="decimal" min="0" value="${redAct}" placeholder="Post-QCI measured" onchange="state.ashrae_62_2.redcalc_actual=this.value?+this.value:null"></div>
+        <input type="number" inputmode="decimal" min="0" value="${redAct}" placeholder="Post-QCI measured" onchange="state.ashrae_62_2.redcalc_actual=this.value===''?null:numGuard(this.value,this,0,2000,0,true);renderAll()"></div>
     </div>
     ${_redHint}
   `, false);
@@ -11435,11 +11656,11 @@ function renderElectrical() {
           ${[['breakers','Circuit Breakers'],['fuses','Fuses'],['mixed','Mixed / Sub-panels']].map(([v,l])=>`<option value="${v}" ${el.panel_type===v?'selected':''}>${l}</option>`).join('')}
         </select></div>
       <div class="field"><label>Amp rating ${tip('Main panel rated amperage. Common values: 100A, 150A, 200A.')}</label>
-        <input type="number" inputmode="decimal" min="0" step="50" value="${el.amp_rating}" placeholder="e.g. 200" onchange="setElecField('amp_rating',this.value?+this.value:'')"></div>
+        <input type="number" inputmode="decimal" min="30" max="800" step="50" value="${el.amp_rating}" placeholder="e.g. 200" onchange="setElecField('amp_rating',this.value===''?'':numGuard(this.value,this,30,800,state.electrical.amp_rating||100))"></div>
     </div>
     <div class="row3">
       <div class="field"><label>Available slots ${tip('Empty breaker slots remaining in panel.')}</label>
-        <input type="number" inputmode="decimal" min="0" value="${el.available_slots}" placeholder="#" onchange="setElecField('available_slots',this.value?+this.value:'')"></div>
+        <input type="number" inputmode="decimal" min="0" max="84" step="1" value="${el.available_slots}" placeholder="#" onchange="setElecField('available_slots',this.value?+this.value:'')"></div>
       <div class="field"><label>Wire type ${tip('Copper, aluminum, or mixed. Note gauge if visible.')}</label>
         <select onchange="setElecField('wire_type',this.value)">
           ${[['','-- select --'],['copper','Copper'],['aluminum','Aluminum'],['mixed','Mixed Cu/Al'],['unknown','Unknown']].map(([v,l])=>`<option value="${v}" ${el.wire_type===v?'selected':''}>${l}</option>`).join('')}
@@ -11467,7 +11688,7 @@ function renderElectrical() {
       <input type="text" value="${el.mech_vent_rooms}" placeholder="e.g. Bath 1, Bath 2, Kitchen" style="width:100%" onchange="setElecField('mech_vent_rooms',this.value)"></div>
     <div class="row3" style="margin-top:6px">
       <div class="field"><label>Distance to panel (ft) ${tip('Wire run distance from fan location to electrical panel.')}</label>
-        <input type="number" inputmode="decimal" min="0" value="${el.new_fan.distance_to_panel}" placeholder="ft" onchange="setElecFan('distance_to_panel',this.value?+this.value:'')"></div>
+        <input type="number" inputmode="decimal" min="0" max="500" step="1" value="${el.new_fan.distance_to_panel}" placeholder="ft" onchange="setElecFan('distance_to_panel',this.value?+this.value:'')"></div>
       <div class="field"><label>Ease of installation</label>
         <select onchange="setElecFan('ease',this.value)">
           ${[['','-- select --'],['1st_floor','1st floor (easy)'],['2nd_floor','2nd floor (moderate)'],['chaseways','Through chaseways (difficult)'],['other','Other']].map(([v,l])=>`<option value="${v}" ${el.new_fan.ease===v?'selected':''}>${l}</option>`).join('')}
@@ -11572,7 +11793,7 @@ function buildHolds() {
   // from one part of an attic says nothing about the rest of the space. Clearance-by-sampling
   // is not a valid path; remediation is. Sampling only matters for Zonolite Trust cost recovery.
   if (eo.vermiculite_present && mrrAbatedSet().has('vermiculite')) add('eo_verm','alert','exterior','cleared','Vermiculite: abatement quoted as an MRR line — insulation measures priced against the post-abatement assembly. Hold clears on completed remediation, not on the quote alone.', HOLD_SHELL);
-  else if (eo.vermiculite_present) add('eo_verm','danger','exterior','blocked','Vermiculite: remediation required before any weatherization work in the area. Assume asbestos; contamination varied bag to bag, so a clean sample from one area does not clear the space. Sample only to support a Zonolite Attic Insulation Trust claim, never for clearance.', HOLD_SHELL);
+  else if (eo.vermiculite_present) add('eo_verm','danger','exterior','blocked','Vermiculite: remediation required before any weatherization work in the area. Assume asbestos; contamination varied bag to bag, so a clean sample from one area does not clear the space. Sample only to support a Zonolite Attic Insulation Trust claim.', HOLD_SHELL);
   if (eo.vocs_present) add('eo_voc','danger','exterior','blocked','VOC source must be identified and addressed before air-sealing or insulation work', HOLD_SHELL);
   if (eo.major_structural_issues) add('eo_struct','danger','exterior','blocked','Structural evaluation required before proceeding with envelope work', HOLD_SHELL);
   if (eo.pest_concerns) add('eo_pest','danger','exterior','blocked','Pest infestation noted — recommend remediation before insulating cavities', HOLD_CAVITY);
@@ -11582,7 +11803,7 @@ function buildHolds() {
   // wiring was never inspected is not clear — absence of inspection is not absence of K&T.
   if (eo.knob_tube_present && !eo.knob_tube_inspected) add('eo_kt','danger','exterior','blocked','Knob-and-tube wiring may restrict insulation scope — see Electrical section for details', HOLD_CAVITY);
   else if (eo.knob_tube_present && eo.knob_tube_inspected) add('eo_kt','alert','exterior','cleared','K&amp;T present, inspected during walk-through — insulation scope per Electrical section', HOLD_CAVITY);
-  else if (!eo.knob_tube_inspected && yb && yb < 1950) add('eo_kt','alert','exterior','not_tested','Wiring not inspected — pre-1950 home, knob-and-tube cannot be ruled out until cavities are inspected', HOLD_CAVITY);
+  else if (!eo.knob_tube_inspected && yb && yb < 1950) add('eo_kt','alert','exterior','not_tested','Wiring not inspected — pre-1950 home, knob-and-tube cannot be ruled out until cavities are inspected.', HOLD_CAVITY);
   // ── health & safety ──
   if (!all_e) {
     if (hs.co_test === 'fail') add('hs_co','danger','hs','blocked','CO test FAIL — BPI-1200 §7.9 / Annex D Table D.1.B: unacceptable CO at the appliance. Appliance must be serviced by a qualified professional; no weatherization proceeds until it is serviced and re-tested. Evacuation is a separate trigger — §7.3.3.3.1, ambient CO 70 ppm or greater: terminate the inspection, evacuate, notify emergency services from outside.', HOLD_ALL);
@@ -11599,7 +11820,7 @@ function buildHolds() {
     else add('hs_cair','alert','hs','not_tested','Combustion air adequacy unknown — verify before air-sealing', ['air_sealing']);
   }
   if (hs.asbestos) add('hs_asb','alert','hs','blocked','Asbestos suspected — Disturbance of suspect materials requires qualified abatement (EPA NESHAP) before any insulation or air-sealing retrofit.', HOLD_SHELL);
-  if (hs.lead) add('hs_lead','alert','hs','blocked','Lead paint suspected — EPA RRP rule applies. Use only RRP-certified contractor for any work disturbing painted surfaces.', ['window_replacement','wall_insulation','air_sealing']);
+  if (hs.lead) add('hs_lead','alert','hs','presumed','Lead paint suspected — submit lead-safe verification and follow EPA RRP work practices for any work disturbing painted surfaces.', ['window_replacement','wall_insulation','air_sealing']);
   else if (yb && yb < 1978) add('hs_lead','alert','hs','presumed','Pre-1978 home — lead paint presumed present. Lead-safe (RRP) work practices apply to any work disturbing painted surfaces; testing is not a prerequisite and does not lift the presumption.', ['window_replacement','wall_insulation','air_sealing']);
   if (hs.moisture) add('hs_moist','alert','hs','blocked','Moisture / water damage observed — Address root cause (roof, plumbing, drainage) before insulating; adding insulation over wet framing accelerates rot.', HOLD_SHELL);
   if (hs.mold) add('hs_mold','danger','hs','blocked','Visible mold — BPI-1200 §9 (Moisture Control): no insulation or air-sealing until moisture source is corrected and mold is remediated by a qualified contractor.', HOLD_SHELL);
@@ -11649,18 +11870,26 @@ function renderHealthSafety() {
 
 // ─── CAZ PRESSURE TESTS ─────────────────────────────────────────────────────
 function cazWorstCase() {
-  const p = state.caz.pressures.filter(v => v !== null && v !== '');
+  const p = state.caz.pressures.map(Number).filter(Number.isFinite);
   if (p.length === 0) return null;
-  return Math.min(...p.map(Number));
+  return Math.min(...p);
 }
+// Instrument ceiling on a CO reading; consumer/pro CO meters top out at 2000 ppm.
+const CAZ_CO_LIMIT = 2000;
 
+// Sanity bound on a CAZ baseline reading; real worst-case depressurization is single-digit Pa.
+const CAZ_PA_LIMIT = 100;
 function setCazPressure(idx, val) {
-  state.caz.pressures[idx] = val === '' ? null : +val;
+  let n = val === '' ? null : +val;
+  if (n !== null) n = Math.max(-CAZ_PA_LIMIT, Math.min(CAZ_PA_LIMIT, n));
+  state.caz.pressures[idx] = n;
   renderAll();
 }
 
 function setCazApp(idx, key, val) {
-  if (key === 'draft_pa' || key === 'co_ppm') val = val === '' ? null : +val;
+  if (key === 'draft_pa' || key === 'co_ppm') val = (val === '' || !Number.isFinite(+val)) ? null : +val;
+  if (key === 'co_ppm' && val !== null) val = Math.max(0, Math.min(CAZ_CO_LIMIT, val));
+  if (key === 'draft_pa' && val !== null) val = Math.max(-CAZ_PA_LIMIT, Math.min(CAZ_PA_LIMIT, val));
   state.caz.appliances[idx][key] = val;
   renderAll();
 }
@@ -11685,10 +11914,11 @@ function cazSummary(caz) {
   if (caz.co_ambient != null && +caz.co_ambient > 35) fails.push('Ambient CAZ CO &gt;35 ppm — STOP test, ventilate, do not proceed');
   caz.appliances.forEach(app => {
     if (app.co_ppm != null && +app.co_ppm > cazCoLimit(app.label)) fails.push(`${app.label}: CO &gt;${cazCoLimit(app.label)} ppm — service required`);
+    else if (app.co_pass === 'fail') fails.push(`${app.label}: CO fail (auditor call)`);
     if (app.spillage === 'fail') fails.push(`${app.label}: spillage fail`);
   });
   if (fails.length) return `<div class="ctest-summary ctest-fail" style="margin-top:8px">&#x2717; FAIL &mdash; ${fails.join('; ')}</div>`;
-  const anyEntered = caz.co_ambient != null || caz.appliances.some(a => a.co_ppm != null || a.spillage === 'pass');
+  const anyEntered = caz.co_ambient != null || caz.appliances.some(a => a.co_ppm != null || a.spillage === 'pass' || a.co_pass === 'pass');
   return anyEntered ? `<div class="ctest-summary ctest-pass" style="margin-top:8px">&#10003; No CO or spillage failures recorded</div>` : '';
 }
 function renderCAZPanel() {
@@ -11706,15 +11936,15 @@ function renderCAZPanel() {
       <div class="caz-baseline">
         <div class="caz-baseline-label">Baseline pressure readings (Pa, negative = depressurized)</div>
         <div class="row4">
-          ${caz.pressures.map((v,i) => `<div class="field"><label>Reading ${i+1}</label>
-            <input type="number" inputmode="decimal" step="0.1" value="${v !== null ? v : ''}" placeholder="Pa" onchange="setCazPressure(${i},this.value)"></div>`).join('')}
+          ${caz.pressures.map((v,i) => `<div class="field"><label>Reading ${i+1} (Pa)</label>
+            <input type="number" inputmode="decimal" step="0.1" min="-${CAZ_PA_LIMIT}" max="${CAZ_PA_LIMIT}" value="${v !== null ? v : ''}" placeholder="Pa" onchange="setCazPressure(${i},this.value)"></div>`).join('')}
         </div>
         <div class="row4" style="margin-top:4px">
           <div class="field"><label>Worst-case CAZ pressure</label>
             <div class="badge-readonly ${worstClass}">${worst !== null ? worst.toFixed(1) + ' Pa' : 'No readings entered'}</div>
           </div>
           <div class="field"><label>Ambient CAZ CO (ppm)</label>
-            <input type="number" inputmode="decimal" step="1" min="0" value="${amb != null ? amb : ''}" placeholder="ppm" onchange="state.caz.co_ambient=this.value===''?null:+this.value;renderAll()">${ambHint}
+            <input type="number" inputmode="decimal" step="1" min="0" value="${amb != null ? amb : ''}" placeholder="ppm" onchange="state.caz.co_ambient=this.value===''?null:numGuard(this.value,this,0,CAZ_CO_LIMIT,0,true);renderAll()">${ambHint}
           </div>
         </div>
       </div>
@@ -11736,7 +11966,7 @@ function renderCAZPanel() {
               <td data-label="Spillage"><select onchange="setCazApp(${i},'spillage',this.value)" style="width:70px">
                 ${[['','--'],['pass','Pass'],['fail','Fail'],['na','N/A']].map(([v,l])=>`<option value="${v}" ${app.spillage===v?'selected':''}>${l}</option>`).join('')}
               </select></td>
-              <td data-label="CO (ppm)"><input type="number" inputmode="decimal" step="1" value="${app.co_ppm !== null ? app.co_ppm : ''}" placeholder="ppm" onchange="setCazApp(${i},'co_ppm',this.value)" style="width:70px">${cazCoHint(app)}</td>
+              <td data-label="CO (ppm)"><input type="number" inputmode="decimal" step="1" min="0" value="${app.co_ppm !== null ? app.co_ppm : ''}" placeholder="ppm" onchange="setCazApp(${i},'co_ppm',this.value)" style="width:70px">${cazCoHint(app)}</td>
               <td data-label="CO pass/fail"><select onchange="setCazApp(${i},'co_pass',this.value)" style="width:70px">
                 ${[['','--'],['pass','Pass'],['fail','Fail'],['na','N/A']].map(([v,l])=>`<option value="${v}" ${app.co_pass===v?'selected':''}>${l}</option>`).join('')}
               </select></td>
@@ -11793,15 +12023,15 @@ function renderRates() {
     </div>${_mm.length ? `<div class="unit" style="margin-bottom:8px;color:var(--warn)">&#9888; Equipment in HVAC is set to ${_mm.join(', ')} — check the box above or change the equipment fuel.</div>` : ''}`;
   // Rate fields for checked fuels only, chunked two-up to keep the row rhythm.
   const _cells = [`<div class="field"><label>Electric $/kWh ${tip('MA residential average $0.288/kWh, EIA May 2026, all-in supply plus delivery. Varies by utility and rate class; use the bill when you have it.')}</label>
-        <input type="number" inputmode="decimal" step="0.01" value="${r.elec}" onchange="state.rates.elec=+this.value;recalc()"></div>`];
+        <input type="number" inputmode="decimal" min="0" step="0.01" value="${r.elec}" onchange="setRate('elec', this.value, this)"></div>`];
   if (!all_e && av.gas) _cells.push(`<div class="field"><label>Natural gas $/therm</label>
-        <input type="number" inputmode="decimal" step="0.01" value="${r.gas}" onchange="state.rates.gas=+this.value;recalc()"></div>`);
+        <input type="number" inputmode="decimal" min="0" step="0.01" value="${r.gas}" onchange="setRate('gas', this.value, this)"></div>`);
   if (!all_e && av.oil) _cells.push(`<div class="field"><label>Oil $/gal</label>
-        <input type="number" inputmode="decimal" step="0.05" value="${r.oil}" onchange="state.rates.oil=+this.value;recalc()"></div>`);
+        <input type="number" inputmode="decimal" min="0" step="0.05" value="${r.oil}" onchange="setRate('oil', this.value, this)"></div>`);
   if (!all_e && av.propane) _cells.push(`<div class="field"><label>Propane $/gal</label>
-        <input type="number" inputmode="decimal" step="0.05" value="${r.propane}" onchange="state.rates.propane=+this.value;recalc()"></div>`);
+        <input type="number" inputmode="decimal" min="0" step="0.05" value="${r.propane}" onchange="setRate('propane', this.value, this)"></div>`);
   _cells.push(`<div class="field"><label>DHW gal/person/day</label>
-        <input type="number" inputmode="decimal" value="${r.gpd}" onchange="state.rates.gpd=+this.value;recalc()"></div>`);
+        <input type="number" inputmode="decimal" min="0" value="${r.gpd}" onchange="setRate('gpd', this.value, this)"></div>`);
   let _rateRows = '';
   for (let i = 0; i < _cells.length; i += 2) _rateRows += `<div class="row2">${_cells.slice(i, i+2).join('')}</div>`;
   return sec('Utility Rates', `
@@ -11809,9 +12039,9 @@ function renderRates() {
     ${_rateRows}
     ${_cmpHint}
     ${_extra.length ? `<div class="row2">${_extra.map(f=>`<div class="field"><label>${FUEL_LABEL[f]} ${_extraUnit[f]} ${tip('Shows because equipment in the HVAC section is set to this fuel. '+(FUEL_BTU[f]/1e6).toFixed(2)+' MMBTU per '+FUEL_UNIT[f].replace(/s$/,'')+' assumed.')}</label>
-      <input type="number" inputmode="decimal" step="${f==='kerosene'?'0.05':'5'}" value="${r[f]||0}" onchange="state.rates.${f}=+this.value;recalc()"></div>`).join('')}</div>` : ''}
+      <input type="number" inputmode="decimal" min="0" step="${f==='kerosene'?'0.05':'5'}" value="${r[f]||0}" onchange="setRate('${f}', this.value, this)"></div>`).join('')}</div>` : ''}
     <div class="field" style="margin-top:8px"><label>Total utility spend from bills ($/yr) ${tip('Optional. Enter the actual total annual energy cost from all utility bills (electric + gas + oil/propane combined). Used to cross-check the modeled total — has no effect on any calculation.')}</label>
-      <input type="number" inputmode="decimal" step="100" value="${r.actual_cost_yr||''}" placeholder="optional — leave blank to skip" onchange="state.rates.actual_cost_yr=+this.value;recalc()"></div>
+      <input type="number" inputmode="decimal" step="100" value="${r.actual_cost_yr||''}" placeholder="optional — leave blank to skip" onchange="state.rates.actual_cost_yr=Math.max(0, Number(this.value) || 0);recalc()"></div>
     <div id="ratesConsumptionHint"></div>
   `, false);
 }
@@ -11827,9 +12057,9 @@ function renderHPScenario() {
           ${[['ccashp','Cold-climate ASHP (NEEP)'],['heat_pump_ducted','Standard ASHP'],['heat_pump_ductless','Mini-split ductless']].map(([v,l])=>`<option value="${v}" ${sc.type===v?'selected':''}>${l}</option>`).join('')}
         </select></div>
       <div class="field"><label>HSPF</label>
-        <input type="number" inputmode="decimal" step="0.5" value="${sc.hspf}" onchange="state.hp_scenario.hspf=+this.value;recalc()"></div>
+        <input type="number" inputmode="decimal" step="0.5" min="4" max="16" value="${sc.hspf}" onchange="state.hp_scenario.hspf=numGuard(this.value,this,4,16,state.hp_scenario.hspf||9);recalc()"></div>
       <div class="field"><label>SEER2</label>
-        <input type="number" inputmode="decimal" step="0.5" value="${sc.seer2}" onchange="state.hp_scenario.seer2=+this.value;recalc()"></div>
+        <input type="number" inputmode="decimal" step="0.5" min="8" max="30" value="${sc.seer2}" onchange="state.hp_scenario.seer2=numGuard(this.value,this,8,30,state.hp_scenario.seer2||18);recalc()"></div>
     </div>
     <div id="hpTypeHint" style="margin-top:6px"></div>
     <div class="row2" style="align-items:start">
@@ -12049,7 +12279,7 @@ function setWin(stId, wId, k, v) {
 function setHvac(group, id, k, v) {
   const arr = state.hvac[group];
   const eq = arr.find(x=>x.id===id); if(!eq) return;
-  eq[k] = v; recalc();
+  eq[k] = v; renderAll(); recalc();
 }
 function addHvac(group) {
   const id = 'eq'+(++nextHvacId);
@@ -12073,6 +12303,13 @@ function validateInputs(s) {
   const nonpos = v => bad(v) || +v <= 0;                          // must be > 0
   const err  = (m, sec='') => out.push({sev:'error', msg:m, sec});
   const warn = (m, sec='') => out.push({sev:'warn',  msg:m, sec});
+  // setRate blocks NaN and non-positive prices, so what still gets through is a typed
+  // number far off the MA average (a stray digit, a misread bill). The whole report
+  // scales off these, and 10x the state average is well outside any real rate class.
+  for (const [k, lbl] of [['elec','Electric $/kWh'],['gas','Natural gas $/therm'],['oil','Oil $/gal'],['propane','Propane $/gal']]) {
+    const v = +s.rates[k];
+    if (v > RATE_DEFAULTS[k] * 10) warn(`${lbl} is ${v}, over 10x the MA average of ${RATE_DEFAULTS[k]}. Every cost, payback and SIR in this report scales off it.`, 'utility_rates');
+  }
 
   // Climate
   const c = s.climate;
@@ -12116,6 +12353,10 @@ function validateInputs(s) {
       warn(`Balloon framing is checked but no structure has a perimeter — the attic-edge blocking measure sizes to $0 until one is entered.`, 'structures_envelope');
     (st.assemblies||[]).forEach(a => {
       if (bad(a.area) || +a.area < 0) err(`${tag} / ${a.name||a.kind}: area is blank or negative.`, 'structures_envelope');
+      // A cleared area box coerces to 0 through the bare setAsm handler and then reads
+      // like any other entry, so a 0 ft2 wall rode onto the report unflagged. The
+      // struct-level areas already use nonpos; these two were the only >=0 checks left.
+      else if (+a.area === 0) warn(`${tag} / ${a.name||a.kind}: area is 0 — the assembly contributes nothing to the load. Enter the measured area or delete the row.`, 'structures_envelope');
     });
     // Floor / foundation name vs geometry.basement. The buffer ΔT that prices
     // every floor and foundation line reads geometry.basement and nothing else,
@@ -12135,7 +12376,9 @@ function validateInputs(s) {
     });
     (st.windows||[]).forEach(w => {
       if (bad(w.area) || +w.area < 0) err(`${tag} / ${w.name||w.kind}: area is blank or negative.`, 'structures_envelope');
+      else if (+w.area === 0) warn(`${tag} / ${w.name||w.kind}: area is 0 — the opening contributes nothing to the load. Enter the measured area or delete the row.`, 'structures_envelope');
       if (nonpos(w.count)) warn(`${tag} / ${w.name||w.kind}: count is blank or ≤0.`, 'structures_envelope');
+      if (w.kind === 'door' && w.preset === STORM_DOOR_PRESET) warn(`${tag} / ${w.name||w.kind}: storm door entered as its own row counts the opening twice. Check "storm" on the primary door row and delete this one.`, 'structures_envelope');
     });
   });
 
@@ -12227,7 +12470,7 @@ function updateHpCapHint(b) {
     hint += ' &middot; <span style="color:' + col + '">' + (ratio * 100).toFixed(0) + '% of load &middot; ' + lbl + '</span>';
   }
   if (cap !== suggested) {
-    hint += ' &middot; <button onclick="state.hp_scenario.capacity_btuh=' + suggested + ';recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill ' + sugStr + '</button>';
+    hint += ' &middot; <button onclick="state.hp_scenario.capacity_btuh=' + suggested + ';recalc()" class="prefill-btn">prefill ' + sugStr + '</button>';
   } else {
     hint += ' &middot; <span style="color:var(--good)">matches suggestion ✓</span>';
   }
@@ -12457,7 +12700,7 @@ function draftNotes() {
 function downloadMeasuresCSV() {
   if (!_lastMeasures.length) return;
   const esc = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const rows = [['Measure','Type','Cost ($)','Ann. Savings ($/yr)','Payback (yr)','PV Savings ($)','SIR','Cum. SIR','Funded']];
+  const rows = [['Measure','Type','Cost ($)','Ann. Savings ($/yr)','Payback (yr)','PV Savings ($)','SIR','Cumul. SIR','Funded']];
   _lastMeasures.forEach(m => {
     rows.push([
       m.name,
@@ -12845,7 +13088,7 @@ function renderResults(b, measures, hp) {
   const validationCard = issues.length ? `
     <div class="card${_rcc('validation')}" id="rcard-validation"><div class="card-hdr collapsible" onclick="toggleCard('validation', event)">${nErr?'⛔':'⚠'} Input Validation — ${nErr} error${nErr===1?'':'s'}, ${nWarn} warning${nWarn===1?'':'s'}${_rch()}</div>
       <div class="card-body" style="padding:14px">
-        ${issues.map(i=>`<div class="note ${i.sev==='error'?'danger':'alert'}" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${i.msg}</span>${i.sec?`<button onclick="jumpToSection('${i.sec}')" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font-size:9px;font-weight:700;padding:0;font-family:inherit;white-space:nowrap;flex-shrink:0" title="Jump to the affected section">↗ go</button>`:''}</div>`).join('')}
+        ${issues.map(i=>`<div class="note ${i.sev==='error'?'danger':'alert'}" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span>${i.msg}</span>${i.sec?`<button class="jump-btn" onclick="jumpToSection('${i.sec}')" title="Jump to the affected section">↗ go</button>`:''}</div>`).join('')}
         <div class="note note-method">Errors mean a number below is fabricated from blank or invalid input; fix the field before trusting the report.</div>
       </div>
     </div>` : '';
@@ -13249,7 +13492,7 @@ function renderResults(b, measures, hp) {
     <td data-label="Payback">${portPayback===Infinity?'—':portPayback.toFixed(1)+' yr'}</td>
     <td data-label="PV Savings"><strong>$${fmt(Math.round(fundedNpv))}</strong></td>
     <td data-label="SIR"><span class="tag ${portSirCls}">SIR ${portSir.toFixed(2)}</span>${_mrrTag(portSirMrr, fundedCost)}<div class="bar-wrap" style="margin-top:3px;min-width:44px"><div class="bar" style="width:${(Math.min(100,portSir/maxSir*100)).toFixed(1)}%;background:${portSirCls==='g'?'var(--good)':portSirCls==='w'?'var(--warn)':'var(--bad)'}"></div></div></td>
-    <td data-label="Cum. SIR"><span class="tag g">Portfolio</span></td>
+    <td data-label="Cumul. SIR"><span class="tag g">Portfolio</span></td>
   </tr>` : '';
   const mrrRow = mrrTotal > 0 ? `<tr class="measures-mrr-row">
     <td class="cell-wide" data-label="Measure"><strong>Major repairs (MRR)</strong><div style="font-size:10px;color:var(--muted)">${mrrItems.filter(r=>+r.cost>0).length} quoted repair${mrrItems.filter(r=>+r.cost>0).length===1?'':'s'} · no savings · burdens package SIR</div></td>
@@ -13258,7 +13501,7 @@ function renderResults(b, measures, hp) {
     <td data-label="Payback">—</td>
     <td data-label="PV Savings">—</td>
     <td data-label="SIR">—</td>
-    <td data-label="Cum. SIR"><span class="tag ${portSirMrr>=1.0?'w':'b'}">Repair</span></td>
+    <td data-label="Cumul. SIR"><span class="tag ${portSirMrr>=1.0?'w':'b'}">Repair</span></td>
   </tr>` : '';
   const selRow = selMs.length > 0 ? `<tr class="measures-selected-row">
     <td class="cell-wide" data-label="Measure"><strong>Selected package</strong><div style="font-size:10px;color:var(--muted)">${selMs.length} measure${selMs.length===1?'':'s'} checked &middot; additive estimate, not a whole-house interaction model</div></td>
@@ -13267,7 +13510,7 @@ function renderResults(b, measures, hp) {
     <td data-label="Payback">${selPayback===Infinity?'—':selPayback.toFixed(1)+' yr'}</td>
     <td data-label="PV Savings"><strong>$${fmt(Math.round(selNpv))}</strong></td>
     <td data-label="SIR"><span class="tag ${selSirCls}">SIR ${selSir.toFixed(2)}</span>${_mrrTag(selSirMrr, selCost)}</td>
-    <td data-label="Cum. SIR"><span class="tag">Selected</span></td>
+    <td data-label="Cumul. SIR"><span class="tag">Selected</span></td>
   </tr>` : '';
   const measuresTfoot = (mrrRow || fundedRow || selRow) ? `<tfoot>${mrrRow}${fundedRow}${selRow}</tfoot>` : '';
   // Cost-vs-SIR map. Decision is triple-keyed: zone shading (fund/skip bands
@@ -13333,7 +13576,7 @@ function renderResults(b, measures, hp) {
     <div class="card${_rcc('measures')}" id="rcard-measures"><div class="card-hdr collapsible" style="display:flex;align-items:center;flex-wrap:wrap" onclick="toggleCard('measures', event)">Recommended Measures — SIR Ranking<span onclick="event.stopPropagation()">${_progSel}</span><button class="measures-filter-btn" id="measuresFilterBtn" onclick="toggleMeasureFilter()" title="Show all measures or funded package only">${_measuresShowAll ? 'Funded only' : 'Show all'}</button>${_ineligCount ? `<button class="measures-filter-btn" id="measuresIneligBtn" onclick="toggleIneligibleFilter()" title="Show or hide measures with no program price line or marked out of scope">${_hideIneligible ? 'Show out-of-scope' : 'Hide out-of-scope'}</button>` : ''}<button class="measures-csv-btn" onclick="downloadMeasuresCSV()" title="Download measures list as CSV — sorted by active column, includes all measures">↓ CSV</button><span class="card-chev" aria-hidden="true" style="margin-left:0">&#9662;</span></div>
       <div class="card-body" style="padding:0">
         <table class="res measures-res">
-          <thead><tr><th class="sortable" onclick="sortMeasures('name')" title="Sort alphabetically by measure name">Measure${_si('name')}</th><th class="sortable" onclick="sortMeasures('cost')" title="Sort by installed cost">Cost${_si('cost')}</th><th class="sortable" onclick="sortMeasures('annSave')" title="Sort by annual savings (default)">Ann. savings${_si('annSave')}</th><th class="sortable" onclick="sortMeasures('payback')" title="Sort by simple payback period">Payback${_si('payback')}</th><th class="sortable" onclick="sortMeasures('npvSave')" title="Sort by present value of savings">PV Savings${_si('npvSave')}</th><th class="sortable" onclick="sortMeasures('sir')" title="Sort by individual SIR">SIR${_si('sir')}</th><th title="Cumulative SIR in engine-ranked order — click Ann. savings to restore default">Cum. SIR</th></tr></thead>
+          <thead><tr><th class="sortable" onclick="sortMeasures('name')" title="Sort alphabetically by measure name">Measure${_si('name')}</th><th class="sortable" onclick="sortMeasures('cost')" title="Sort by installed cost">Cost${_si('cost')}</th><th class="sortable" onclick="sortMeasures('annSave')" title="Sort by annual savings (default)">Ann. savings${_si('annSave')}</th><th class="sortable" onclick="sortMeasures('payback')" title="Sort by simple payback period">Payback${_si('payback')}</th><th class="sortable" onclick="sortMeasures('npvSave')" title="Sort by present value of savings">PV Savings${_si('npvSave')}</th><th class="sortable" onclick="sortMeasures('sir')" title="Sort by individual SIR">SIR${_si('sir')}</th><th title="Cumulative SIR in engine-ranked order — click Ann. savings to restore default">Cumul. SIR</th></tr></thead>
           <tbody>${displayMeasures.map(m => { const _mOpen = _measOpenSet.has(m.name); return `<tr class="${m.funded?'m-row-fund':'m-row-skip'}${m.programEligible===false?' m-row-ineligible':''}${m.programEligible===false&&_hideIneligible?' m-hidden-inelig':''}${m.userExcluded?' m-row-excluded':''} m-meas-row${_mOpen?' meas-open':''}" data-mname="${_escA(m.name)}" style="${!m.funded?'opacity:0.55':''}">
             <td class="cell-wide meas-name-cell" data-label="Measure" onclick="toggleMeasRow('${_escJs(m.name)}',event)" role="button" tabindex="0" aria-expanded="${_mOpen}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMeasRow('${_escJs(m.name)}',event)}"><div style="font-weight:500">${m.programEligible === false ? '' : `<input type="checkbox" class="meas-sel-chk" ${m.userExcluded?'':'checked'} onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onchange="toggleMeasExcluded('${_escJs(m.name)}')" aria-label="Keep ${_escA(m.name)} in scope — uncheck to mark it out of scope" title="Uncheck to move this measure out of scope">`}<span class="meas-chev" aria-hidden="true">${_mOpen?'▾':'▸'}</span>${MTYPE_SHORT[m.measureType]?`<span class="mtype-badge mtype-${m.measureType}">${MTYPE_SHORT[m.measureType]}</span>`:''} ${m===_bestSirM?`<span class="best-roi-star" aria-label="Best ROI" title="Highest individual SIR in this audit — best return on investment">★</span>`:''}${m.name}</div>${(()=>{const _n=splitMeasNote(m.note,m.cite,m.extra);return `<div style="font-size:10px;color:var(--muted)">${_n.screen}</div>${_n.full?`<div class="meas-note-full">${_n.full}</div>`:''}`;})()}</td>
             <td data-label="Cost"${m.costSrc ? ` title="${String(m.costSrc).replace(/"/g,'&quot;')}"` : ''}>$${fmt(Math.round(m.cost))}${m.costEst ? '<span style="color:var(--warn);font-size:10px" title="Not a program price line — screening estimate">*</span>' : ''}</td>
@@ -13341,7 +13584,7 @@ function renderResults(b, measures, hp) {
             <td data-label="Payback" style="white-space:nowrap;color:${m.payback===Infinity?'var(--muted)':m.payback<5?'var(--good)':m.payback<10?'var(--warn)':'var(--bad)'}">${m.payback===Infinity?'—':m.payback.toFixed(1)+' yr'}</td>
             <td data-label="PV Savings">$${fmt(Math.round(m.npvSave))}</td>
             <td data-label="SIR">${sirTag(m.sir)}<div class="bar-wrap" style="margin-top:3px;min-width:44px"><div class="bar" style="width:${(Math.min(100,m.sir/maxSir*100)).toFixed(1)}%;background:${m.sir>=1.5?'var(--good)':m.sir>=1.0?'var(--warn)':'var(--bad)'}"></div></div></td>
-            <td data-label="Cum. SIR">${m.programEligible === false ? `<span class="tag" style="color:var(--muted)" title="No program price line covers this measure type — priced for reference only, never counted toward the funded package or portfolio SIR">No program line</span>` : m.funded ? `<span class="tag g">FUND ${m.cumSIR.toFixed(2)}</span>` : `<span class="tag b">SKIP ${m.cumSIR.toFixed(2)}</span>`}</td>
+            <td data-label="Cumul. SIR">${m.programEligible === false ? `<span class="tag" style="color:var(--muted)" title="No program price line covers this measure type — priced for reference only, never counted toward the funded package or portfolio SIR">No program line</span>` : m.funded ? `<span class="tag g">FUND ${m.cumSIR.toFixed(2)}</span>` : `<span class="tag b">SKIP ${m.cumSIR.toFixed(2)}</span>`}</td>
           </tr>`; }).join('')}</tbody>
           ${measuresTfoot}
         </table>
@@ -13538,16 +13781,58 @@ function provLegendHTML() {
          '<span><span class="sw u"></span>' + u + ' entered by you</span></div>';
 }
 // Capture phase, so the claim lands before the control's own inline handler runs.
+// Restores the owner claim() removed on a clear that numGuard then reverted. Reachable
+// on the three fields that are both guarded and in a lock set: struct.X.cond_floor_area,
+// struct.X.cond_volume, struct.X.cfm50. Bare handlers keep the box empty on a clear, so
+// nothing calls this and the disown stands, which is the behavior the release exists for.
+function provReclaim(el) {
+  const prev = el && el.dataset ? el.dataset.provPrev : null;
+  if (!prev) return;
+  const k = provKeyFromEl(el); if (!k) return;
+  provMap()[k] = prev;
+  el.classList.remove('prov-wizard', 'prov-user');
+  el.classList.add(prev === 'user' ? 'prov-user' : 'prov-wizard');
+  el.dataset.prov = prev;
+  delete el.dataset.provPrev;
+}
+
 function initProvCapture() {
   const panel = $('inputPanel'); if (!panel) return;
   const claim = e => {
     const el = e.target;
     if (!el || !el.matches || !el.matches('input,select,textarea')) return;
     const k = provKeyFromEl(el); if (!k) return;
+    // A blank box is a disown. The listener runs on 'input', so it fires on the first
+    // keystroke: an auditor who taps a field, types a digit and clears it back to empty
+    // used to hold the key at 'user' with a blank value for the life of the audit.
+    // withUserLock snapshots the value at lock time and restores it after the applier
+    // runs, so that blank overwrote every later vintage or geometry autofill while the
+    // field read as an ordinary empty box with nothing marking it locked. Clearing a
+    // field now deletes the key and hands it back to autofill. Checkboxes and radios
+    // carry no text value, so emptiness never applies to them.
+    const textish = el.type !== 'checkbox' && el.type !== 'radio';
+    if (textish && String(el.value).trim() === '') {
+      // Stash the owner before dropping it, so a guarded field can put it back.
+      // A clear fires input then change, both in capture; the second pass sees the
+      // key already gone, so only a truthy owner overwrites the stash.
+      const prevOwner = provMap()[k];
+      if (prevOwner) el.dataset.provPrev = prevOwner;
+      delete provMap()[k];
+      el.classList.remove('prov-wizard', 'prov-user');
+      delete el.dataset.prov;
+      return;
+    }
+    delete el.dataset.provPrev;
     provMap()[k] = 'user';
     el.classList.remove('prov-wizard'); el.classList.add('prov-user');
     el.dataset.prov = 'user';
   };
+  // The trailing `true` is load-bearing, not a default. Capture phase puts `claim` in
+  // front of the element's own inline onchange, so it reads a cleared box as '' and
+  // releases the key. In bubble phase the inline handler runs first, `+this.value`
+  // has already coerced the clear to 0, `claim` sees a non-empty value and locks the
+  // key at 'user' holding 0. That reinstates the silent autofill opt-out this release
+  // exists to prevent, and no test catches it. Do not drop the flag or move the claim.
   panel.addEventListener('input', claim, true);
   panel.addEventListener('change', claim, true);
 }
@@ -13567,7 +13852,7 @@ let _hideIneligible = true;
 let _measuresSortKey = 'annSave'; // Stage 8: default rank by absolute savings, not SIR (SIR 3.0 saving $40 outranked SIR 1.5 saving $400)
 let _measuresSortDir = 'desc';
 let _lastMeasures = [];
-// mobile measures card: which rows are expanded to show Cost/Ann.savings/Payback/NPV/SIR/Cum.SIR.
+// mobile measures card: which rows are expanded to show Cost/Ann.savings/Payback/NPV/SIR/Cumul.SIR.
 // Keyed by measure name (stable across recalcs); collapsed by default, name row is always the tap target.
 let _measOpenSet = new Set();
 // Selected-package checkbox (Recommended Measures table). Backed by
@@ -13976,6 +14261,45 @@ function applyCardA11y() {
   });
 }
 
+function _offerDraftRestore(saved) {
+  // Replaces the old init-time confirm(): a native dialog during load blocks
+  // domcontentloaded, stalling any automated/headless visit for its full nav
+  // timeout. The draft is captured here because the init-time recalc() below
+  // autosaves the fresh default state over the localStorage slot.
+  const when = new Date(saved.savedAt).toLocaleString();
+  const bar = document.createElement('div');
+  bar.className = 'restore-banner';
+  bar.setAttribute('role', 'status');
+  const msg = document.createElement('span');
+  msg.className = 'rb-msg';
+  msg.textContent = 'Unsaved audit draft found';
+  const whenEl = document.createElement('span');
+  whenEl.className = 'rb-when';
+  whenEl.textContent = 'Last saved ' + when;
+  msg.appendChild(whenEl);
+  const yes = document.createElement('button');
+  yes.type = 'button';
+  yes.className = 'rb-restore';
+  yes.textContent = 'Restore';
+  const no = document.createElement('button');
+  no.type = 'button';
+  no.textContent = 'Dismiss';
+  yes.addEventListener('click', () => {
+    state = saved.state;
+    if (!state._prov) state._prov = {};
+    _recomputeNextIds();
+    renderAll();
+    recalc();
+    bar.remove();
+  });
+  no.addEventListener('click', () => bar.remove());
+  const btns = document.createElement('div');
+  btns.className = 'rb-btns';
+  btns.append(yes, no);
+  bar.append(msg, btns);
+  document.body.appendChild(bar);
+}
+
 (function init() {
   // State priority: shared URL link > localStorage draft > default.
   const fromURL = urlState();
@@ -13983,11 +14307,7 @@ function applyCardA11y() {
     state = fromURL;
   } else {
     const saved = loadLocal();
-    if (saved && saved.state) {
-      const when = new Date(saved.savedAt).toLocaleString();
-      if (confirm(`Restore your last audit draft from ${when}?`)) state = saved.state;
-      else clearLocal();
-    }
+    if (saved && saved.state) _offerDraftRestore(saved);
   }
 
   // Advance all four ID counters past whatever is in state (URL / localStorage path).
