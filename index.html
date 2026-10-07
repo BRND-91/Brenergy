@@ -12098,9 +12098,6 @@ function setGeom(id, k, v) {
   g[k] = v;
   // Live update derived display in the unit row, but don't auto-apply (user must click 'Apply geometry')
   renderAll();
-  // Autosave otherwise happens only inside recalc(); a geometry pick made after the
-  // last Recalculate would be lost on reload.
-  saveLocal();
 }
 function addStructure() {
   const n = nextStructId++;
@@ -14339,7 +14336,10 @@ function _offerDraftRestore(saved) {
   });
   // <select> and checkbox changes fire `change` not `input`; mirror the stale-pulse and dirty flag here.
   document.getElementById('inputPanel').addEventListener('change', function() {
-    _dirty = true;
+    // Inline onchange handlers have already written state by the time this
+    // bubbles, and most of them never reach recalc(), so the draft is written
+    // here for every committed field change.
+    saveLocal();
     const _rb = document.getElementById('recalcBtn');
     if (_rb) _rb.classList.add('needs-recalc');
   });
