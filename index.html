@@ -12098,6 +12098,9 @@ function setGeom(id, k, v) {
   g[k] = v;
   // Live update derived display in the unit row, but don't auto-apply (user must click 'Apply geometry')
   renderAll();
+  // Autosave otherwise happens only inside recalc(); a geometry pick made after the
+  // last Recalculate would be lost on reload.
+  saveLocal();
 }
 function addStructure() {
   const n = nextStructId++;
