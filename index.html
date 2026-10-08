@@ -303,6 +303,8 @@ input[type=checkbox]{width:auto;margin-right:6px}
 .asm-table .dup-btn:hover,.win-table .dup-btn:hover{color:var(--accent);opacity:1}
 /* field-measured insulation entry */
 .src-toggle{display:flex;gap:4px}
+.cav-row{display:flex;gap:4px;align-items:center;margin-top:4px}
+.cav-row label{margin:0;white-space:nowrap}
 .meas-toggle{flex:1;background:var(--input-bg);border:1px solid var(--border);color:var(--muted);border-radius:4px;padding:5px 8px;font-size:var(--btn-font-sm);cursor:pointer;font-family:inherit;min-height:var(--field-h)}
 .meas-toggle.on{background:rgba(61,255,139,.16);border-color:var(--accent);color:var(--accent);font-weight:700}
 .asm-meas-row td{background:rgba(61,255,139,.04)}
@@ -7083,6 +7085,22 @@ function measuredR(asm) {
   };
 }
 
+// Cavity mode of a roof/ceiling row. `open` is the unrestricted attic (loose-fill
+// to R-60); `bound` is a rafter bay that caps the insulation at what the bay holds.
+// meas.cavity wins when set; absent, a CATHEDRAL preset reads as bound. Bay depth is
+// the measured framing depth, else the nominal size in the preset id. No known depth
+// means no cap can be computed, so the row stays open. meas.target_r is the optional
+// per-row override; bound rows clamp it to cap = depth x dense-pack R/in.
+function cavityInfo(a) {
+  const m = a.meas || {};
+  let mode = (m.cavity === 'open' || m.cavity === 'bound') ? m.cavity : ((a.preset || '').includes('CATHEDRAL') ? 'bound' : 'open');
+  let fd = m.on ? (+m.framing_depth || 0) : 0;
+  if (!(fd > 0)) { const mm = /_(2x\d+)_/.exec(a.preset || ''); fd = mm ? (STUD_THICK[mm[1]] || 0) : 0; }
+  if (!(fd > 0)) mode = 'open';
+  const ovr = (m.target_r !== '' && m.target_r != null && +m.target_r > 0) ? +m.target_r : 0;
+  return { bound: mode === 'bound', fd, ovr, cap: fd * INS_R_PER_IN['cellulose_dense'] };
+}
+
 // Peak cooling solar flux per unit SHGC by orientation, BTU/hr/ft² of glass.
 // Derived from ACCA Manual J 8th ed. Table 3A-1 (No Internal Shade, appendix
 // p.307): solar-only = HTM - U*CTD, normalized by the printed assembly SHGC.
@@ -7342,6 +7360,11 @@ const PROGRAM_CATALOGS = {
     balloon_blocking_lf: null, // sheet has no blocking/balloon-framing line
     // Attic loose-fill: R-49 (14") / R-60 (18") unrestricted settled cellulose, sq ft.
     attic_cell_sf: { 49: 3.30, 60: 4.03 },
+    // Rafter-bay (finished slope / cathedral) dense-pack cellulose, sq ft. The sheet
+    // carries no slope or rafter-bay line; nearest analog is the wall dense-pack line
+    // 'Wood clapboard/shakes/shingles or vinyl (dense pack) cellulose', so the measure
+    // that uses it is marked costEst.
+    attic_slope_dp_sf: 4.0916,
     // Wall dense-pack cellulose, keyed to the assembly's siding. Masonry cannot be
     // drilled from outside, so brick/stucco route to the interior line.
     wall_dp_sf: {
@@ -7382,6 +7405,10 @@ const PROGRAM_CATALOGS = {
     // PY26-27; unused by generateMeasures today (R-60 is the only target it
     // asks for).
     attic_cell_sf: { 49: 2.73, 60: 3.09 }, // RFQ2026 Open Blow Cellulose, tool-computed from rows 12"/15"
+    // Rafter-bay dense-pack, sq ft. No slope or rafter-bay line in this sheet; nearest
+    // analog is 'Standard wall Dense Pack 4' (same as wall_dp_sf vinyl), so the
+    // measure that uses it is marked costEst.
+    attic_slope_dp_sf: 2.94,
     // Wall dense-pack: 4" full-dimension cavity is treated as the whole-cavity
     // fill (this app's dense-pack target is a true-4" pre-1935 stud bay or a
     // nominal 2x4/2x6 bay, both taken as fully packed at the 4" line), so keyed
@@ -8638,8 +8665,30 @@ function generateMeasures(s, baseline) {
         er = effectiveR(abatedAsm(a), a.kind);
         _abNote = ' — computed post-abatement (blocked layer removed per MRR)';
       }
-      if ((a.kind==='roof'||a.kind==='ceiling') && er.r_eff < 45) {
-        const r_new = 60;
+      const _cv = (a.kind==='roof'||a.kind==='ceiling') ? cavityInfo(a) : null;
+      if (_cv && _cv.bound) {
+        // Rafter bay: the target is what the bay holds as dense-pack, from the same
+        // measuredR path the field entry and the wall branch use. The override
+        // clamps to the bay's cap.
+        const _fd = _cv.fd;
+        let target_r = measuredR({ kind:a.kind, meas:{ on:true, material:'cellulose_dense', depth:_fd, r_per_in:'', framing_depth:_fd, spacing:(a.meas && a.meas.spacing) || 16, condition:'good' } }).r_eff;
+        if (_cv.ovr) target_r = Math.min(_cv.ovr, _cv.cap);
+        if (target_r > er.r_eff) {
+          const _an = netOpaqueArea(st, a);
+          const _uaOld = _an / er.r_eff, _uaNew = _an / target_r;
+          const ua_delta = _uaOld * atticNode(_uaOld, _an).f - _uaNew * atticNode(_uaNew, _an).f;
+          const annSave = savAnnual(ua_delta);
+          const [_sdRate] = catRate('attic_slope_dp_sf');
+          const cost = _an * _sdRate;
+          upgrades.push({ name:`Attic slope dense-pack → R-${target_r.toFixed(0)} (restricted, ${_fd}" bay) — ${st.name}/${a.name}`, measureType:'attic_insulation',
+            cost, annSave, _sav: [ua_delta, null, null],
+            costEst: true,
+            costSrc:`${Math.round(_an)} sf × $${_sdRate.toFixed(2)}/sf — dense-pack cellulose in a ${_fd}" rafter bay, restricted; no slope line in ${pricingLabel()}, priced at the wall dense-pack line (nearest analog)`,
+            note:`Effective R-${er.r_eff.toFixed(0)} → R-${target_r.toFixed(0)} dense-pack in a ${_fd}" rafter bay over ${Math.round(_an)} sf net, life=25yr${_abNote}`,
+            cite:'SWS 4.1005.4' });
+        }
+      } else if (_cv && (_cv.ovr ? _cv.ovr > er.r_eff : er.r_eff < 45)) {
+        const r_new = _cv.ovr || 60;
         const _an = netOpaqueArea(st, a);   // skylights out
         // Both sides through the attic node. The buffer derates the as-found
         // ceiling UA and derates the improved one slightly less, so the saving
@@ -8647,7 +8696,7 @@ function generateMeasures(s, baseline) {
         const _uaOld = _an / er.r_eff, _uaNew = _an / r_new;
         const ua_delta = _uaOld * atticNode(_uaOld, _an).f - _uaNew * atticNode(_uaNew, _an).f;
         const annSave = savAnnual(ua_delta);
-        const [_atRate, _atElig] = catRate('attic_cell_sf', 60);
+        const [_atRate, _atElig] = catRate('attic_cell_sf', r_new > 49 ? 60 : 49);
         // 7f: eave vent baffles are an install standard of this measure, not a
         // separate H&S line, so their cost folds in here (rule: an
         // install-standard component of one measure bundles; a prerequisite of
@@ -8661,11 +8710,11 @@ function generateMeasures(s, baseline) {
         const [_bafRate] = catRate('attic_baffle_ea', _spKey);
         const _bafCost = _bafN * (_bafRate || 0);
         const cost = _an * _atRate + _bafCost;
-        upgrades.push({ name:`Attic insulation → R-60 — ${st.name}/${a.name}`, measureType:'attic_insulation',
+        upgrades.push({ name:`Attic insulation → R-${r_new} — ${st.name}/${a.name}`, measureType:'attic_insulation',
           cost, annSave, _sav: [ua_delta, null, null],
           costEst: !_atElig, programEligible: _atElig ? undefined : false,
-          costSrc:`${Math.round(_an)} sf × $${_atRate.toFixed(2)}/sf — R-60 (18") unrestricted settled cellulose${_bafN ? ` + ${_bafN} eave baffles × $${(_bafRate||0).toFixed(2)}/ea (${_spKey}" OC)` : ''}${_atElig ? '' : ` — no R-value-labeled attic cellulose line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
-          note:`Effective R-${er.r_eff.toFixed(0)} → R-60 loose-fill cellulose over ${Math.round(_an)} sf net${_bafN ? `, incl. ${_bafN} eave vent baffles` : ''}, life=25yr${_abNote}`,
+          costSrc:`${Math.round(_an)} sf × $${_atRate.toFixed(2)}/sf — R-${r_new}${r_new === 60 ? ' (18")' : ''} unrestricted settled cellulose${_bafN ? ` + ${_bafN} eave baffles × $${(_bafRate||0).toFixed(2)}/ea (${_spKey}" OC)` : ''}${_atElig ? '' : ` — no R-value-labeled attic cellulose line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
+          note:`Effective R-${er.r_eff.toFixed(0)} → R-${r_new} loose-fill cellulose over ${Math.round(_an)} sf net${_bafN ? `, incl. ${_bafN} eave vent baffles` : ''}, life=25yr${_abNote}`,
           cite:'SWS 4.1005.4' });
       }
       if (a.kind==='wall' && er.r_eff < 14) {
@@ -10648,6 +10697,13 @@ function renderAsmRow(stId, a, wallCode) {
         <button class="meas-toggle ${measOn?'':'on'}" onclick="setMeasOn('${stId}','${a.id}',false)" title="Use a cited catalog assembly">Preset</button>
         <button class="meas-toggle ${measOn?'on':''}" onclick="setMeasOn('${stId}','${a.id}',true)" title="Enter what you measured in the field: material, depth, condition">Measured</button>
       </div>
+      ${a.kind==='roof' ? (() => { const _cv = cavityInfo(a); return `<div class="cav-row"><label>Cavity</label>
+        <select onchange="setCavity('${stId}','${a.id}','cavity',this.value)" title="Open attic: loose-fill to R-60. Rafter bay: dense pack, capped at what the bay holds.">
+          <option value="open" ${_cv.bound?'':'selected'}>Open attic (loose-fill)</option>
+          <option value="bound" ${_cv.bound?'selected':''}>Rafter bay (dense pack)</option>
+        </select>
+        <label>Target R</label>
+        <input type="number" inputmode="decimal" step="1" min="0" placeholder="auto" value="${a.meas&&a.meas.target_r!=null?a.meas.target_r:''}" title="Optional override. Rafter-bay rows clamp to what the bay holds." onchange="setCavity('${stId}','${a.id}','target_r',this.value)"></div>`; })() : ''}
       ${measOn ? '' : `<select onchange="setAsm('${stId}','${a.id}','preset',this.value)" style="min-width:200px;font-size:10px;margin-top:4px" title="${p?p.note||p.name:''}">
       <option value="">— custom —</option>
       ${presets.map(pp=>`<option value="${pp.id}" ${a.preset===pp.id?'selected':''}>${pp.name}</option>`).join('')}
@@ -12207,6 +12263,15 @@ function setMeasOn(stId, aId, on) {
   else if (a.meas) a.meas.on = false;
   renderAll(); recalc();
 }
+// Cavity mode / target override live on a.meas but must not flip a preset row to
+// measured entry, so they get their own setter instead of setMeas.
+function setCavity(stId, aId, k, v) {
+  const st = findStruct(stId); if(!st) return;
+  const a = st.assemblies.find(x=>x.id===aId); if(!a) return;
+  if (!a.meas) a.meas = { on:false };
+  a.meas[k] = k === 'target_r' ? (v === '' ? '' : +v) : v;
+  renderAll(); recalc();
+}
 function setMeas(stId, aId, k, v) {
   const st = findStruct(stId); if(!st) return;
   const a = st.assemblies.find(x=>x.id===aId); if(!a) return;
@@ -12357,6 +12422,13 @@ function validateInputs(s) {
       // like any other entry, so a 0 ft2 wall rode onto the report unflagged. The
       // struct-level areas already use nonpos; these two were the only >=0 checks left.
       else if (+a.area === 0) warn(`${tag} / ${a.name||a.kind}: area is 0 — the assembly contributes nothing to the load. Enter the measured area or delete the row.`, 'structures_envelope');
+      if (a.kind === 'roof' || a.kind === 'ceiling') {
+        const _cv = cavityInfo(a);
+        if (_cv.bound && _cv.ovr > _cv.cap) {
+          const _cap = Math.round(_cv.cap);
+          warn(`${a.name||a.kind}: target R-${_cv.ovr} exceeds what a ${_cv.fd}" bay holds (R-${_cap} at ${INS_R_PER_IN['cellulose_dense']}/in); clamped to R-${_cap}.`, 'structures_envelope');
+        }
+      }
     });
     // Floor / foundation name vs geometry.basement. The buffer ΔT that prices
     // every floor and foundation line reads geometry.basement and nothing else,

@@ -1,0 +1,450 @@
+{
+ "_prov": {},
+ "meta": {
+  "audit_date": "2026-10-08",
+  "auditor": "",
+  "address": "",
+  "year_built": 1970,
+  "home_type": "detached",
+  "notes": "",
+  "vintage_bucket": "1950-1974",
+  "insulation_status": "partial",
+  "all_electric": false,
+  "has_additions": false,
+  "has_multi_hvac": false,
+  "has_central_ac": true,
+  "geometry_mode": "derive",
+  "doe_job_id": "",
+  "fuel_source_primary": "gas",
+  "fuel_account_id": "",
+  "contact_phone": "",
+  "contact_email": "",
+  "bathrooms_count": 1,
+  "rooms_count": 6,
+  "bedrooms": null,
+  "floors_count": 1,
+  "roof_shingles": "asphalt",
+  "roof_type": "gable",
+  "house_orientation": "",
+  "program": "PY26-27",
+  "excluded_measures": {},
+  "mrr": []
+ },
+ "climate": {
+  "town": "Boston",
+  "station": "BOS",
+  "cz": "5A",
+  "hdd": 5634,
+  "cdd": 777,
+  "odt_h": 8.4,
+  "odt_c": 91,
+  "mcwb": 73.2,
+  "mcwb_db": 91,
+  "elev_ft": 12,
+  "t_in": 70,
+  "t_in_c": 75,
+  "rh_in_c": 50,
+  "manual_override": false
+ },
+ "structures": [
+  {
+   "id": "primary",
+   "name": "Primary house",
+   "kind": "primary",
+   "cond_floor_area": 1500,
+   "cond_volume": 12000,
+   "n_factor": 17,
+   "cfm50": 2000,
+   "geometry": {
+    "shape": "rect",
+    "length": 50,
+    "width": 30,
+    "_footprint_input_measured": 1500,
+    "perimeter": 160,
+    "stories": 1,
+    "wall_height": 8,
+    "basement": "unconditioned"
+   },
+   "leak_estimate": "estimated",
+   "leak_qualitative": "typical",
+   "ach50_balloon_applied": false,
+   "assemblies": [
+    {
+     "id": "a1",
+     "kind": "roof",
+     "name": "Attic ceiling",
+     "orientation": "H",
+     "area": 1500,
+     "preset": "",
+     "shading": 1,
+     "meas": {
+      "on": true,
+      "material": "fg_batt",
+      "depth": 3.5,
+      "r_per_in": "",
+      "framing_depth": 5.5,
+      "spacing": 16,
+      "condition": "fair"
+     }
+    },
+    {
+     "id": "a2",
+     "kind": "wall",
+     "name": "Front wall",
+     "orientation": "S",
+     "area": 320,
+     "preset": "ENV.WALL.2x4_16OC_R13FG_VNYL",
+     "shading": 1
+    },
+    {
+     "id": "a3",
+     "kind": "wall",
+     "name": "Back wall",
+     "orientation": "N",
+     "area": 320,
+     "preset": "ENV.WALL.2x4_16OC_R13FG_VNYL",
+     "shading": 1
+    },
+    {
+     "id": "a4",
+     "kind": "wall",
+     "name": "East wall",
+     "orientation": "E",
+     "area": 240,
+     "preset": "ENV.WALL.2x4_16OC_R13FG_VNYL",
+     "shading": 1
+    },
+    {
+     "id": "a5",
+     "kind": "wall",
+     "name": "West wall",
+     "orientation": "W",
+     "area": 240,
+     "preset": "ENV.WALL.2x4_16OC_R13FG_VNYL",
+     "shading": 1
+    },
+    {
+     "id": "a6",
+     "kind": "floor",
+     "name": "Floor over crawl",
+     "orientation": "H",
+     "area": 1500,
+     "preset": "ENV.FLOOR.OVERCRAWL_2x10_R30FG_NONE",
+     "shading": 1
+    },
+    {
+     "id": "a_slope",
+     "kind": "roof",
+     "name": "Attic slope",
+     "orientation": "H",
+     "area": 96,
+     "preset": "ENV.ROOF.CATHEDRAL_2x10_R30FG_ASPH",
+     "meas": {
+      "on": true,
+      "material": "fg_batt",
+      "depth": 2,
+      "r_per_in": "",
+      "framing_depth": 7.25,
+      "spacing": 16,
+      "condition": "fair",
+      "cavity": "bound"
+     }
+    }
+   ],
+   "windows": [
+    {
+     "id": "w1",
+     "kind": "window",
+     "name": "Front",
+     "orientation": "S",
+     "area": 60,
+     "preset": "FEN.WIN.DBL_VINYL_LOWE_AIR",
+     "count": 3,
+     "ext_shade": "none"
+    },
+    {
+     "id": "w2",
+     "kind": "window",
+     "name": "Back",
+     "orientation": "N",
+     "area": 40,
+     "preset": "FEN.WIN.DBL_VINYL_LOWE_AIR",
+     "count": 2,
+     "ext_shade": "none"
+    },
+    {
+     "id": "w3",
+     "kind": "window",
+     "name": "East",
+     "orientation": "E",
+     "area": 30,
+     "preset": "FEN.WIN.DBL_VINYL_LOWE_AIR",
+     "count": 2,
+     "ext_shade": "none"
+    },
+    {
+     "id": "w4",
+     "kind": "window",
+     "name": "West",
+     "orientation": "W",
+     "area": 30,
+     "preset": "FEN.WIN.DBL_VINYL_LOWE_AIR",
+     "count": 2,
+     "ext_shade": "none"
+    },
+    {
+     "id": "d1",
+     "kind": "door",
+     "name": "Front entry",
+     "orientation": "S",
+     "area": 21,
+     "preset": "FEN.DOOR.STEEL_INSULATED",
+     "count": 1,
+     "ext_shade": "none"
+    }
+   ]
+  }
+ ],
+ "hvac": {
+  "heating": [
+   {
+    "id": "h1",
+    "name": "Primary heat",
+    "role": "primary",
+    "type": "boiler_gas",
+    "fuel": "gas",
+    "capacity_btuh": 80000,
+    "eff": 0.8,
+    "combustion_test": {
+     "net_stack_temp": null,
+     "smoke_number": null,
+     "co2_pct": null,
+     "o2_pct": null,
+     "draft_pa": null,
+     "combustion_eff": null
+    }
+   }
+  ],
+  "cooling": [
+   {
+    "id": "c1",
+    "name": "Central AC",
+    "role": "primary",
+    "type": "central_ac",
+    "capacity_btuh": 36000,
+    "seer2": 14
+   }
+  ],
+  "dhw": [
+   {
+    "id": "dh1",
+    "name": "Water heater",
+    "type": "tank_gas",
+    "fuel": "gas",
+    "capacity_gal": 50,
+    "ef": 0.6
+   }
+  ],
+  "ventilation": {
+   "type": "exhaust_only",
+   "cfm": 50,
+   "recovery_eff": 0,
+   "control": "on_demand"
+  },
+  "distribution": {
+   "type": "hydronic",
+   "location": "conditioned",
+   "duct_test": "untested",
+   "cfm25_supply": null,
+   "cfm25_return": null,
+   "duct_area_supply": null,
+   "duct_area_return": null
+  }
+ },
+ "exterior_observations": {
+  "knob_tube_inspected": false,
+  "knob_tube_present": false,
+  "roof_evaluation_needed": false,
+  "major_structural_issues": false,
+  "mold_remediation_needed": false,
+  "blower_door_performed": false,
+  "moisture_problems": false,
+  "vocs_present": false,
+  "vermiculite_present": false,
+  "pest_concerns": false,
+  "gutters_downspouts_ok": false,
+  "downspout_extensions_needed": false,
+  "missing_siding": false,
+  "siding_type": "",
+  "test_drill_needed": false,
+  "fireplaces_present": false,
+  "radon_tested": false,
+  "radon_pci": null,
+  "radon_mitigation": "",
+  "other_notes": ""
+ },
+ "attic_ventilation": {},
+ "health_safety": {
+  "co_test": "untested",
+  "draft_test": "untested",
+  "gas_leak": "untested",
+  "combustion_air": "unknown",
+  "asbestos": false,
+  "lead": false,
+  "moisture": false,
+  "mold": false
+ },
+ "caz": {
+  "pressures": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "co_ambient": null,
+  "appliances": [
+   {
+    "label": "Smallest BTU",
+    "draft_pa": null,
+    "spillage": "",
+    "co_ppm": null,
+    "co_pass": "",
+    "desc": ""
+   },
+   {
+    "label": "Largest BTU",
+    "draft_pa": null,
+    "spillage": "",
+    "co_ppm": null,
+    "co_pass": "",
+    "desc": ""
+   },
+   {
+    "label": "Both operating",
+    "draft_pa": null,
+    "spillage": "",
+    "co_ppm": null,
+    "co_pass": "",
+    "desc": ""
+   },
+   {
+    "label": "Kitchen range",
+    "draft_pa": null,
+    "spillage": "",
+    "co_ppm": null,
+    "co_pass": "",
+    "desc": ""
+   },
+   {
+    "label": "Clothes dryer",
+    "draft_pa": null,
+    "spillage": "",
+    "co_ppm": null,
+    "co_pass": "",
+    "desc": ""
+   },
+   {
+    "label": "Other",
+    "draft_pa": null,
+    "spillage": "",
+    "co_ppm": null,
+    "co_pass": "",
+    "desc": ""
+   }
+  ]
+ },
+ "ashrae_62_2": {
+  "checklist": {
+   "kitchen_range_hood_present": false,
+   "kitchen_range_hood_vented_outside": false,
+   "all_bathrooms_have_exhaust": false,
+   "all_exhaust_vent_outside": false,
+   "clothes_dryer_vented_outside": false,
+   "whole_house_ventilation_present": false,
+   "hrv_erv_present": false,
+   "hvac_filter_accessible_rated": false,
+   "return_air_pathway_adequate": false,
+   "supply_registers_all_rooms": false,
+   "combustion_appliances_adequate_air": false
+  },
+  "fans": [
+   {
+    "label": "Bath #1",
+    "cfm_measured": null,
+    "replace": false,
+    "venting_upgrade": "",
+    "has_window": false
+   },
+   {
+    "label": "Bath #2",
+    "cfm_measured": null,
+    "replace": false,
+    "venting_upgrade": "",
+    "has_window": false
+   },
+   {
+    "label": "Kitchen",
+    "cfm_measured": null,
+    "replace": false,
+    "venting_upgrade": "",
+    "has_window": false
+   },
+   {
+    "label": "Other",
+    "cfm_measured": null,
+    "replace": false,
+    "venting_upgrade": "",
+    "has_window": false
+   }
+  ],
+  "redcalc_estimate": null,
+  "redcalc_actual": null
+ },
+ "electrical": {
+  "panel_type": "breakers",
+  "amp_rating": "",
+  "available_slots": "",
+  "wire_type": "",
+  "box_manufacturer": "",
+  "knob_tube_found": false,
+  "code_issues": {
+   "open_splices": false,
+   "uncovered_boxes": false,
+   "extension_cords_permanent": false,
+   "illegal_tie_ins": false,
+   "double_tap": false,
+   "ungrounded_outlets": false,
+   "missing_covers": false,
+   "aluminum_branch_wiring": false
+  },
+  "mech_vent_rooms": "",
+  "new_fan": {
+   "distance_to_panel": "",
+   "ease": "",
+   "sub_panel_needed": false
+  },
+  "notes": ""
+ },
+ "rates": {
+  "gas": 2.53,
+  "oil": 5.16,
+  "propane": 3.54,
+  "elec": 0.2882,
+  "kerosene": 5.1,
+  "wood": 325,
+  "pellets": 350,
+  "coal": 400,
+  "gpd": 18,
+  "occ": 3,
+  "actual_cost_yr": 0
+ },
+ "hp_scenario": {
+  "interest": true,
+  "type": "ccashp",
+  "hspf": 10,
+  "seer2": 18,
+  "capacity_btuh": 36000,
+  "install_cost": "",
+  "supplemental": "existing_fossil"
+ }
+}
