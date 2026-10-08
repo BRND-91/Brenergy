@@ -10697,7 +10697,7 @@ function renderAsmRow(stId, a, wallCode) {
         <button class="meas-toggle ${measOn?'':'on'}" onclick="setMeasOn('${stId}','${a.id}',false)" title="Use a cited catalog assembly">Preset</button>
         <button class="meas-toggle ${measOn?'on':''}" onclick="setMeasOn('${stId}','${a.id}',true)" title="Enter what you measured in the field: material, depth, condition">Measured</button>
       </div>
-      ${a.kind==='roof' ? (() => { const _cv = cavityInfo(a); return `<div class="cav-row"><label>Cavity</label>
+      ${(a.kind==='roof'||a.kind==='ceiling') ? (() => { const _cv = cavityInfo(a); return `<div class="cav-row"><label>Cavity</label>
         <select onchange="setCavity('${stId}','${a.id}','cavity',this.value)" title="Open attic: loose-fill to R-60. Rafter bay: dense pack, capped at what the bay holds.">
           <option value="open" ${_cv.bound?'':'selected'}>Open attic (loose-fill)</option>
           <option value="bound" ${_cv.bound?'selected':''}>Rafter bay (dense pack)</option>
