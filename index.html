@@ -7090,7 +7090,9 @@ function measuredR(asm) {
 // meas.cavity wins when set; absent, a CATHEDRAL preset reads as bound. Bay depth is
 // the measured framing depth, else the nominal size in the preset id. No known depth
 // means no cap can be computed, so the row stays open. meas.target_r is the optional
-// per-row override; bound rows clamp it to cap = depth x dense-pack R/in.
+// per-row override; bound rows clamp it to cap, the effective R the bay holds as
+// dense-pack (measuredR, so framing and films count, same figure as the auto target).
+// nominal is depth x dense-pack R/in, shown in the warning only.
 function cavityInfo(a) {
   const m = a.meas || {};
   let mode = (m.cavity === 'open' || m.cavity === 'bound') ? m.cavity : ((a.preset || '').includes('CATHEDRAL') ? 'bound' : 'open');
@@ -7098,7 +7100,8 @@ function cavityInfo(a) {
   if (!(fd > 0)) { const mm = /_(2x\d+)_/.exec(a.preset || ''); fd = mm ? (STUD_THICK[mm[1]] || 0) : 0; }
   if (!(fd > 0)) mode = 'open';
   const ovr = (m.target_r !== '' && m.target_r != null && +m.target_r > 0) ? +m.target_r : 0;
-  return { bound: mode === 'bound', fd, ovr, cap: fd * INS_R_PER_IN['cellulose_dense'] };
+  const cap = fd > 0 ? measuredR({ kind:a.kind, meas:{ on:true, material:'cellulose_dense', depth:fd, r_per_in:'', framing_depth:fd, spacing:m.spacing || 16, condition:'good' } }).r_eff : 0;
+  return { bound: mode === 'bound', fd, ovr, cap, nominal: fd * INS_R_PER_IN['cellulose_dense'] };
 }
 
 // Peak cooling solar flux per unit SHGC by orientation, BTU/hr/ft² of glass.
@@ -8671,7 +8674,7 @@ function generateMeasures(s, baseline) {
         // measuredR path the field entry and the wall branch use. The override
         // clamps to the bay's cap.
         const _fd = _cv.fd;
-        let target_r = measuredR({ kind:a.kind, meas:{ on:true, material:'cellulose_dense', depth:_fd, r_per_in:'', framing_depth:_fd, spacing:(a.meas && a.meas.spacing) || 16, condition:'good' } }).r_eff;
+        let target_r = _cv.cap;
         if (_cv.ovr) target_r = Math.min(_cv.ovr, _cv.cap);
         if (target_r > er.r_eff) {
           const _an = netOpaqueArea(st, a);
@@ -12426,7 +12429,7 @@ function validateInputs(s) {
         const _cv = cavityInfo(a);
         if (_cv.bound && _cv.ovr > _cv.cap) {
           const _cap = Math.round(_cv.cap);
-          warn(`${a.name||a.kind}: target R-${_cv.ovr} exceeds what a ${_cv.fd}" bay holds (R-${_cap} at ${INS_R_PER_IN['cellulose_dense']}/in); clamped to R-${_cap}.`, 'structures_envelope');
+          warn(`${a.name||a.kind}: target R-${_cv.ovr} exceeds what a ${_cv.fd}" bay holds (R-${_cap} effective, R-${Math.round(_cv.nominal)} nominal at ${INS_R_PER_IN['cellulose_dense']}/in); clamped to R-${_cap}.`, 'structures_envelope');
         }
       }
     });
