@@ -303,6 +303,7 @@ input[type=checkbox]{width:auto;margin-right:6px}
 .asm-table .dup-btn:hover,.win-table .dup-btn:hover{color:var(--accent);opacity:1}
 /* field-measured insulation entry */
 .src-toggle{display:flex;gap:4px}
+.src-toggle .cav-sel{flex:none;width:auto;min-width:0;font-size:var(--btn-font-sm)}
 .cav-row{display:flex;gap:4px;align-items:center;margin-top:4px}
 .cav-row label{margin:0;white-space:nowrap}
 .meas-toggle{flex:1;background:var(--input-bg);border:1px solid var(--border);color:var(--muted);border-radius:4px;padding:5px 8px;font-size:var(--btn-font-sm);cursor:pointer;font-family:inherit;min-height:var(--field-h)}
@@ -8716,7 +8717,7 @@ function generateMeasures(s, baseline) {
         upgrades.push({ name:`Attic insulation → R-${r_new} — ${st.name}/${a.name}`, measureType:'attic_insulation',
           cost, annSave, _sav: [ua_delta, null, null],
           costEst: !_atElig, programEligible: _atElig ? undefined : false,
-          costSrc:`${Math.round(_an)} sf × $${_atRate.toFixed(2)}/sf — R-${r_new}${r_new === 60 ? ' (18")' : ''} unrestricted settled cellulose${_bafN ? ` + ${_bafN} eave baffles × $${(_bafRate||0).toFixed(2)}/ea (${_spKey}" OC)` : ''}${_atElig ? '' : ` — no R-value-labeled attic cellulose line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
+          costSrc:`${Math.round(_an)} sf × $${_atRate.toFixed(2)}/sf — R-${r_new}${r_new === 60 ? ' (18")' : ''} unrestricted settled cellulose${r_new !== 60 && r_new <= 49 ? ' (priced at the R-49 line)' : r_new !== 60 ? ' (priced at the R-60 line)' : ''}${_bafN ? ` + ${_bafN} eave baffles × $${(_bafRate||0).toFixed(2)}/ea (${_spKey}" OC)` : ''}${_atElig ? '' : ` — no R-value-labeled attic cellulose line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
           note:`Effective R-${er.r_eff.toFixed(0)} → R-${r_new} loose-fill cellulose over ${Math.round(_an)} sf net${_bafN ? `, incl. ${_bafN} eave vent baffles` : ''}, life=25yr${_abNote}`,
           cite:'SWS 4.1005.4' });
       }
@@ -9314,7 +9315,9 @@ function applyVintageProfile() {
         if (profile.roof_meas) {
           // Pre-2000 attic: field-measured entry, no code preset pretending to be as-built
           a.preset = '';
-          a.meas = Object.assign({ on:true, r_per_in:'', spacing:16 }, profile.roof_meas, { on:true });
+          const _keep = a.meas ? { cavity:a.meas.cavity, target_r:a.meas.target_r } : {};
+          Object.keys(_keep).forEach(k => { if (_keep[k] === undefined) delete _keep[k]; });
+          a.meas = Object.assign({ on:true, r_per_in:'', spacing:16 }, profile.roof_meas, _keep, { on:true });
           if (fd != null && a.meas.framing_depth) a.meas.framing_depth = fd;
         } else if (profile.roof) {
           a.preset = profile.roof;
@@ -10684,6 +10687,18 @@ function renderAsmRow(stId, a, wallCode) {
   // directive): compliance detail lives in the Assembly Performance summary
   // card and the printable report, not the working entry screen.
   const measOn = !!(a.meas && a.meas.on);
+  // Cavity mode rides the Preset/Measured line so open rows keep their height; the
+  // Target R override only appears once the row is rafter-bay (or already carries one).
+  let _cavSel = '', _cavTgt = '';
+  if (a.kind==='roof' || a.kind==='ceiling') {
+    const _cv = cavityInfo(a), _nm = a.name || a.kind;
+    _cavSel = `<select class="cav-sel" aria-label="Cavity, ${_nm}" onchange="setCavity('${stId}','${a.id}','cavity',this.value)" title="Cavity: open attic (loose-fill to R-60) or rafter bay (dense pack, capped at what the bay holds)">
+          <option value="open" ${_cv.bound?'':'selected'}>Open attic</option>
+          <option value="bound" ${_cv.bound?'selected':''}>Rafter bay</option>
+        </select>`;
+    if (_cv.bound || _cv.ovr) _cavTgt = `<div class="cav-row"><label for="tr-${a.id}">Target R</label>
+        <input id="tr-${a.id}" type="number" inputmode="decimal" step="1" min="0" placeholder="auto" aria-label="Target R, ${_nm}" value="${a.meas&&a.meas.target_r!=null?a.meas.target_r:''}" title="Optional override. Rafter-bay rows clamp to what the bay holds." onchange="setCavity('${stId}','${a.id}','target_r',this.value)"></div>`;
+  }
   return `<tr>
     <td class="cell-wide" data-label="Assembly name">${wallCode?`<span class="wall-code">Wall ${wallCode}</span>`:''}<input type="text" value="${a.name||''}" style="width:90px" onchange="setAsm('${stId}','${a.id}','name',this.value)"></td>
     <td data-label="Kind"><select onchange="setAsm('${stId}','${a.id}','kind',this.value)" style="min-width:60px">
@@ -10699,14 +10714,9 @@ function renderAsmRow(stId, a, wallCode) {
       <div class="src-toggle">
         <button class="meas-toggle ${measOn?'':'on'}" onclick="setMeasOn('${stId}','${a.id}',false)" title="Use a cited catalog assembly">Preset</button>
         <button class="meas-toggle ${measOn?'on':''}" onclick="setMeasOn('${stId}','${a.id}',true)" title="Enter what you measured in the field: material, depth, condition">Measured</button>
+        ${_cavSel}
       </div>
-      ${(a.kind==='roof'||a.kind==='ceiling') ? (() => { const _cv = cavityInfo(a); return `<div class="cav-row"><label>Cavity</label>
-        <select onchange="setCavity('${stId}','${a.id}','cavity',this.value)" title="Open attic: loose-fill to R-60. Rafter bay: dense pack, capped at what the bay holds.">
-          <option value="open" ${_cv.bound?'':'selected'}>Open attic (loose-fill)</option>
-          <option value="bound" ${_cv.bound?'selected':''}>Rafter bay (dense pack)</option>
-        </select>
-        <label>Target R</label>
-        <input type="number" inputmode="decimal" step="1" min="0" placeholder="auto" value="${a.meas&&a.meas.target_r!=null?a.meas.target_r:''}" title="Optional override. Rafter-bay rows clamp to what the bay holds." onchange="setCavity('${stId}','${a.id}','target_r',this.value)"></div>`; })() : ''}
+      ${_cavTgt}
       ${measOn ? '' : `<select onchange="setAsm('${stId}','${a.id}','preset',this.value)" style="min-width:200px;font-size:10px;margin-top:4px" title="${p?p.note||p.name:''}">
       <option value="">— custom —</option>
       ${presets.map(pp=>`<option value="${pp.id}" ${a.preset===pp.id?'selected':''}>${pp.name}</option>`).join('')}
