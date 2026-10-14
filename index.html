@@ -7663,8 +7663,8 @@ function defaultState() {
         assemblies: [
           { id: 'a1', kind:'roof', name:'Attic ceiling', orientation:'H', area: 1500, preset: '', shading:1.0,
             meas:{ on:true, material:'fg_batt', depth:3.5, r_per_in:'', framing_depth:5.5, spacing:16, condition:'fair' } },
-          { id: 'a2', kind:'wall', name:'Front wall', orientation:'S', area: 320, preset: 'ENV.WALL.2x4_16OC_R13FG_VNYL', shading:1.0 },
-          { id: 'a3', kind:'wall', name:'Back wall', orientation:'N', area: 320, preset: 'ENV.WALL.2x4_16OC_R13FG_VNYL', shading:1.0 },
+          { id: 'a2', kind:'wall', name:'Front wall', orientation:'S', area: 400, preset: 'ENV.WALL.2x4_16OC_R13FG_VNYL', shading:1.0 },
+          { id: 'a3', kind:'wall', name:'Back wall', orientation:'N', area: 400, preset: 'ENV.WALL.2x4_16OC_R13FG_VNYL', shading:1.0 },
           { id: 'a4', kind:'wall', name:'East wall', orientation:'E', area: 240, preset: 'ENV.WALL.2x4_16OC_R13FG_VNYL', shading:1.0 },
           { id: 'a5', kind:'wall', name:'West wall', orientation:'W', area: 240, preset: 'ENV.WALL.2x4_16OC_R13FG_VNYL', shading:1.0 },
           { id: 'a6', kind:'floor', name:'Floor over crawl', orientation:'H', area: 1500, preset: 'ENV.FLOOR.OVERCRAWL_2x10_R30FG_NONE', shading:1.0 },
@@ -10995,9 +10995,13 @@ function renderHVAC() {
   const has_multi = state.meta.has_multi_hvac;
   const _q622h = qtot622(state);
   const ashrae_req_cfm = Math.round(_q622h.qtot || 0);
-  const ashrae_cfm_delta = (h.ventilation.cfm || 0) - ashrae_req_cfm;
+  // Same rule as computeAudit's UA_vent: only a fan running continuously counts
+  // toward the 62.2 whole-dwelling rate. An on-demand bath fan is local exhaust,
+  // so it earns no credit here, and the energy model charges it no load either.
+  const _ventCredit = h.ventilation.control === 'continuous' ? (h.ventilation.cfm || 0) : 0;
+  const ashrae_cfm_delta = _ventCredit - ashrae_req_cfm;
   const ashrae_cfm_color = ashrae_cfm_delta >= 0 ? 'var(--good)' : ashrae_cfm_delta >= -5 ? 'var(--warn)' : 'var(--bad)';
-  const ashrae_cfm_label = ashrae_cfm_delta >= 0 ? 'meets req' : Math.abs(Math.round(ashrae_cfm_delta)) + ' CFM short';
+  const ashrae_cfm_label = ashrae_cfm_delta >= 0 ? 'meets req' : Math.abs(Math.round(ashrae_cfm_delta)) + ' CFM short' + (_ventCredit === 0 && (h.ventilation.cfm || 0) > 0 ? ' (on-demand fan not credited)' : '');
   const heatList = has_multi ? h.heating : h.heating.slice(0,1);
   // Cooling is multi-unit unconditionally: window ACs and multi-head systems are the
   // common case, and they do not imply a second heating system.
@@ -12468,6 +12472,18 @@ function validateInputs(s) {
       if (_anyDerived) err((_fs === 'short' || _fs === 'long')
         ? `${tag}: Geometry → Street-facing wall is set but the front facade direction on the Building card is blank or diagonal, so the long axis cannot resolve. The auto-derived wall areas are split evenly across N/E/S/W and per-orientation results are unreliable. Set the facade direction to N/E/S/W, or set the axis directly, then apply geometry again.`
         : `${tag}: Geometry → Street-facing wall is unanswered, and the wall areas were auto-derived from the footprint, so they are split evenly across N/E/S/W and per-orientation results are unreliable. Pick the street-facing wall and apply geometry again, or type each wall area.`, 'structures_envelope');
+    }
+    // Gross wall area entered vs perimeter x height x stories. The structure card
+    // shows the same comparison as a hint; this raises it as a warning so a wall
+    // short by a story's worth of area (the old seed carried 1,120 of 1,280 ft²,
+    // 12.5% of the wall missing from the load) does not pass silently. 10% band:
+    // gables, a garage wall, or a bump-out move the true gross off perimeter x h.
+    if (st.geometry) {
+      const _dg = deriveGeometry(st.geometry);
+      const _gw = (_dg.walls.S + _dg.walls.N + _dg.walls.E + _dg.walls.W);
+      const _ew = (st.assemblies || []).filter(a => a.kind === 'wall' || a.kind === 'party').reduce((a, x) => a + (+x.area || 0), 0);
+      if (_gw > 0 && _ew > 0 && Math.abs(_ew - _gw) / _gw > 0.10)
+        warn(`${tag}: wall assemblies total ${Math.round(_ew).toLocaleString()} ft² against ${Math.round(_gw).toLocaleString()} ft² from geometry (perimeter × height × stories), ${(Math.abs(_ew - _gw) / _gw * 100).toFixed(0)}% ${_ew < _gw ? 'below — wall area is missing from the load' : 'above — check for duplicate wall assemblies'}. Apply geometry → areas, or correct the wall rows.`, 'structures_envelope');
     }
     if (nonpos(st.cond_volume)) err(`${tag}: conditioned volume is blank or ≤0 — infiltration load breaks.`, 'structures_envelope');
     if ((st.leak_estimate||'tested')==='tested' && nonpos(st.cfm50))
