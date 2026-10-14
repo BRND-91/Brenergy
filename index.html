@@ -8670,11 +8670,20 @@ function generateMeasures(s, baseline) {
       // row the measure computes as-is and the buildHolds gate blocks it.
       let er = effectiveR(a, a.kind);
       let _abNote = '';
+      // The baseline BLC still carries the as-found assembly. An abated measure's
+      // UA delta runs from the (worse) post-abatement R, so the part of that delta
+      // the abatement itself created (_abUA, per branch below) is load the baseline
+      // never had; the measure prices against baseline + _abUA, and the NEAT walk
+      // hands the measures behind it the finished shell, never a shell that lost
+      // more than the as-found house ever carried.
+      const _erAsFound = er;
       const _blk = asmBlockedMaterials(a);
-      if (_blk.length && _blk.every(m => mrrAbatedSet(s).has(m))) {
+      const _abated = _blk.length > 0 && _blk.every(m => mrrAbatedSet(s).has(m));
+      if (_abated) {
         er = effectiveR(abatedAsm(a), a.kind);
         _abNote = ' — computed post-abatement (blocked layer removed per MRR)';
       }
+      const _abPre = ab => ab ? { h: -ab, c: -ab, qf: null } : undefined;
       const _cv = (a.kind==='roof'||a.kind==='ceiling') ? cavityInfo(a) : null;
       if (_cv && _cv.bound) {
         // Rafter bay: the target is what the bay holds as dense-pack, from the same
@@ -8687,11 +8696,13 @@ function generateMeasures(s, baseline) {
           const _an = netOpaqueArea(st, a);
           const _uaOld = _an / er.r_eff, _uaNew = _an / target_r;
           const ua_delta = _uaOld * atticNode(_uaOld, _an).f - _uaNew * atticNode(_uaNew, _an).f;
-          const annSave = savAnnual(ua_delta);
+          const _uaAsFound = _an / _erAsFound.r_eff;
+          const _abUA = _abated ? _uaOld * atticNode(_uaOld, _an).f - _uaAsFound * atticNode(_uaAsFound, _an).f : 0;
+          const annSave = savAnnual(ua_delta, null, null, _abPre(_abUA));
           const [_sdRate] = catRate('attic_slope_dp_sf');
           const cost = _an * _sdRate;
           upgrades.push({ name:`Attic slope dense-pack → R-${target_r.toFixed(0)} (restricted, ${_fd}" bay) — ${st.name}/${a.name}`, measureType:'attic_insulation',
-            cost, annSave, _sav: [ua_delta, null, null],
+            cost, annSave, _sav: [ua_delta, null, null], _abUA,
             costEst: true,
             costSrc:`${Math.round(_an)} sf × $${_sdRate.toFixed(2)}/sf — dense-pack cellulose in a ${_fd}" rafter bay, restricted; no slope line in ${pricingLabel()}, priced at the wall dense-pack line (nearest analog)`,
             note:`Effective R-${er.r_eff.toFixed(0)} → R-${target_r.toFixed(0)} dense-pack in a ${_fd}" rafter bay over ${Math.round(_an)} sf net, life=25yr${_abNote}`,
@@ -8705,7 +8716,9 @@ function generateMeasures(s, baseline) {
         // is the difference of the two buffered UAs, never the raw R delta.
         const _uaOld = _an / er.r_eff, _uaNew = _an / r_new;
         const ua_delta = _uaOld * atticNode(_uaOld, _an).f - _uaNew * atticNode(_uaNew, _an).f;
-        const annSave = savAnnual(ua_delta);
+        const _uaAsFound = _an / _erAsFound.r_eff;
+        const _abUA = _abated ? _uaOld * atticNode(_uaOld, _an).f - _uaAsFound * atticNode(_uaAsFound, _an).f : 0;
+        const annSave = savAnnual(ua_delta, null, null, _abPre(_abUA));
         const [_atRate, _atElig] = catRate('attic_cell_sf', r_new > 49 ? 60 : 49);
         // 7f: eave vent baffles are an install standard of this measure, not a
         // separate H&S line, so their cost folds in here (rule: an
@@ -8721,7 +8734,7 @@ function generateMeasures(s, baseline) {
         const _bafCost = _bafN * (_bafRate || 0);
         const cost = _an * _atRate + _bafCost;
         upgrades.push({ name:`Attic insulation → R-${r_new} — ${st.name}/${a.name}`, measureType:'attic_insulation',
-          cost, annSave, _sav: [ua_delta, null, null],
+          cost, annSave, _sav: [ua_delta, null, null], _abUA,
           costEst: !_atElig, programEligible: _atElig ? undefined : false,
           costSrc:`${Math.round(_an)} sf × $${_atRate.toFixed(2)}/sf — R-${r_new}${r_new === 60 ? ' (18")' : ''} unrestricted settled cellulose${r_new !== 60 && r_new <= 49 ? ' (priced at the R-49 line)' : r_new !== 60 ? ' (priced at the R-60 line)' : ''}${_bafN ? ` + ${_bafN} eave baffles × $${(_bafRate||0).toFixed(2)}/ea (${_spKey}" OC)` : ''}${_atElig ? '' : ` — no R-value-labeled attic cellulose line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
           note:`Effective R-${er.r_eff.toFixed(0)} → R-${r_new} loose-fill cellulose over ${Math.round(_an)} sf net${_bafN ? `, incl. ${_bafN} eave vent baffles` : ''}, life=25yr${_abNote}`,
@@ -8750,6 +8763,7 @@ function generateMeasures(s, baseline) {
           // dense-packed, so the net area is both the savings area and the bid area.
           const _an = netOpaqueArea(st, a);
           const ua_delta = (1/er.r_eff - 1/target_r) * _an;
+          const _abUA = _abated ? (1/er.r_eff - 1/_erAsFound.r_eff) * _an : 0;
           const _sp = getAssembly(a.preset);
           const _sid = (_sp && _sp.siding) || (a.custom && a.custom.siding) || 'vinyl';
           // Free-heat debit. Siding conducts absorbed sun inward through the outside
@@ -8762,12 +8776,12 @@ function generateMeasures(s, baseline) {
           const _svw = (o => { const _sm = epwSolarMonth(baseline.vbdh && baseline.vbdh.code); return _sm && (_sm[o] || _sm.N); })(a.orientation || 'N');
           const _apLost = ua_delta * FILM.ext_win * (SOL_ABSORB[_sid] ?? 0.7);
           const _qfLost = _svw ? _svw.map(p => _apLost * ((+p[0] || 0) + (+p[1] || 0)) / 24) : null;
-          const annSave = savAnnual(ua_delta, null, _qfLost);
+          const annSave = savAnnual(ua_delta, null, _qfLost, _abPre(_abUA));
           const [_rate0, _wdElig] = catRate('wall_dp_sf', _sid);
           const _rate = _rate0 ?? catRate('wall_dp_sf', 'vinyl')[0];
           const cost = _an * _rate;
           upgrades.push({ name:`Wall dense-pack — ${st.name}/${a.name}`, measureType:'wall_insulation',
-            cost, annSave, _sav: [ua_delta, null, _qfLost],
+            cost, annSave, _sav: [ua_delta, null, _qfLost], _abUA,
             costEst: !_wdElig, programEligible: _wdElig ? undefined : false,
             costSrc:`${Math.round(_an)} sf net × $${_rate.toFixed(2)}/sf — dense-pack cellulose, ${_sid.replace(/_/g,' ')} siding${_wdElig ? '' : ` — no siding-keyed wall dense-pack line under ${pricingLabel()}; shown at the other loaded program's rate for reference`}`,
             note:`Eff R-${er.r_eff.toFixed(0)} → R-${target_r.toFixed(0)}${target_lbl}, ${Math.round(_an)} sf net of openings, life=20yr`,
@@ -8886,6 +8900,10 @@ function generateMeasures(s, baseline) {
       let fe = loadFrac;
       if (u._sav && baseline.vbdh) {
         const [d, dc, qf] = u._sav;
+        // Abated measure: put the abatement's load on the shell first, so this
+        // measure prices against the post-abatement house and the net it leaves
+        // for the measures behind it is d minus that load, the as-found delta.
+        if (u._abUA) pre = { ...pre, h: pre.h - u._abUA, c: pre.c - u._abUA };
         fe = u.annSaveStandalone > 0 ? savAnnual(d, dc, qf, pre) / u.annSaveStandalone : 1;
         pre = { h: pre.h + d, c: pre.c + (dc != null ? dc : d),
                 qf: qf ? (pre.qf ? pre.qf.map((q, m) => q + (+qf[m] || 0)) : qf.slice()) : pre.qf };
