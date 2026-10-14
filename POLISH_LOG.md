@@ -784,3 +784,7 @@ coefficient added.
 - Street-facing wall: the validation error names the real gap when the wall is picked but the front facade direction is blank or diagonal, and stays quiet when every wall area is auditor-typed (user-locked, the split never reaches them). `setGeom` now runs recalc, so the pick autosaves and survives a refresh.
 - Open Tier 0 gates (blocked or not tested) lead the narrative and the Recommended Work tile ahead of any funding-threshold text; `buildHolds()` is read once at the top of the summary and shared with the gate strip.
 - Energy summary note: on an EPW station the internal and solar figures are labelled as balance-point credits (gross runs at the set-point base, not HDD65); the fixed-base fallback note says both are taken off an HDD65 gross.
+
+- Funding rule: a measure below SIR 1.0 on its own is never funded and sits out of the cumulative walk, so a sub-1 HPWH or air-seal row no longer rides the package ratio into FUND or pulls it down; its Cumul. SIR cell shows the package ratio without it.
+- Narrow-width measure cards keep Cost, Ann. savings and SIR on the collapsed card in a three-up row; Payback, PV and Cumul. SIR still open on tap.
+- HVAC efficiency label: "below federal minimum" reads "below current federal minimum for new units", since an existing boiler is not out of code.

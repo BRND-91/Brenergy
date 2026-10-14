@@ -217,10 +217,12 @@ body.view-summary .tb-inputs-only{display:none}
   table.measures-res td.cell-wide{grid-column:1/-1}
   table.measures-res tbody tr td:first-child,
   table.measures-res tfoot tr td:first-child{position:static;box-shadow:none;background:transparent}
-  /* per-measure pop-out: name row is the tap target, detail cells (Cost through Cumul.
-     SIR) collapse to nothing until tapped open. tfoot (portfolio summary) has no
-     m-meas-row class so it stays fully visible, untouched by this rule. */
-  table.measures-res tr.m-meas-row:not(.meas-open) td:not(.cell-wide){display:none}
+  /* per-measure pop-out: name row is the tap target. Cost, Ann. savings and SIR
+     stay on the collapsed card in one three-up row, since the ranking is the
+     point of the table on a tablet; Payback, PV and Cumul. SIR open on tap.
+     tfoot (portfolio summary) has no m-meas-row class so it stays fully visible. */
+  table.measures-res tr.m-meas-row:not(.meas-open){grid-template-columns:1fr 1fr 1fr}
+  table.measures-res tr.m-meas-row:not(.meas-open) td:not(.cell-wide):not([data-label="Cost"]):not([data-label="Ann. savings"]):not([data-label="SIR"]){display:none}
   table.measures-res .meas-name-cell{cursor:pointer;padding:4px 0;min-height:36px}
   table.measures-res .meas-chev{display:inline-block;width:12px;color:var(--muted);font-size:10px}
   table.measures-res tr.meas-open td[data-label="Cost"]{border-top:1px dashed rgba(150,225,180,.18);padding-top:8px;margin-top:6px}
@@ -8954,11 +8956,16 @@ function generateMeasures(s, baseline) {
   // funded package is the program's answer and does not move on a checkbox;
   // unchecking pulls the measure from the selected package only, so the funded
   // and selected package SIRs can diverge and be compared.
+  // A measure below SIR 1.0 on its own is never recommended, so it sits out of
+  // the cumulative walk the same way an ineligible one does: it neither draws
+  // on the package ratio the measures ahead of it built nor lowers it. Its
+  // Cumul. SIR shows the package ratio as it stands without it.
   const _excl = s.meta.excluded_measures || {};
   let cumNPV=0, cumCost=0;
   upgrades.forEach(u => {
     u.userExcluded = !!_excl[u.name];
     if (u.programEligible === false) { u.cumSIR = null; u.funded = false; return; }
+    if (u.sir < 1.0) { u.cumSIR = cumCost > 0 ? cumNPV/cumCost : 0; u.funded = false; return; }
     cumNPV += u.npvSave; cumCost += u.cost;
     u.cumSIR = cumCost > 0 ? cumNPV/cumCost : 0;
     u.funded = u.cumSIR >= 1.0;
@@ -11099,7 +11106,7 @@ function renderHVAC() {
         const eff=+eq.eff;
         const _fed=r.unit==='AFUE';
         const col=eff>=r.estar?'var(--good)':eff>=r.min?'var(--warn)':'var(--bad)';
-        const lbl=eff>=r.estar?(_fed?'ENERGY STAR ✓':'high end of class'):eff>=r.min?'within class range':(_fed?'below federal minimum':'below typical for class');
+        const lbl=eff>=r.estar?(_fed?'ENERGY STAR ✓':'high end of class'):eff>=r.min?'within class range':(_fed?'below current federal minimum for new units':'below typical for class');
         const minD=r.disp(r.min), esD=r.disp(r.estar);
         return`<div class="unit" style="margin-top:3px"><strong>${eq.name||eq.type.replace(/_/g,' ')}</strong> ${r.unit}: <strong style="color:${col}">${r.disp(eff)}</strong> &middot; ${_fed?'fed.&nbsp;min':'class&nbsp;low'}&nbsp;${minD} &middot; ${_fed?'ESTAR':'class&nbsp;high'}&nbsp;&ge;${esD} &middot; <span style="color:${col}">${lbl}</span>${eff<r.min?` &middot; <button onclick="setHvac('heating','${eq.id}','eff',${r.def});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill&nbsp;${r.disp(r.def)}</button>`:''}</div>`;
       }).join('');
@@ -11128,7 +11135,7 @@ function renderHVAC() {
       </tr>`;}).join('')}</tbody>
     </table></div>
     <button class="add-btn" onclick="addHvac('cooling')">+ Add cooling equipment</button>
-    ${(()=>{const _cR={central_ac:{min:13.4,estar:15.2,def:16.0},heat_pump_ducted:{min:14.3,estar:15.2,def:16.0},heat_pump_ductless:{min:14.3,estar:16.0,def:18.0},window_ac:{min:10.6,estar:11.9,def:12.0},ptac:{min:9.5,estar:11.0,def:10.0},pthp:{min:9.8,estar:11.9,def:11.0},gshp:{min:17.0,estar:20.0,def:20.0},wshp:{min:14.0,estar:17.0,def:17.0},portable_ac:{min:6.5,estar:9.0,def:8.0}};return coolList.map(eq=>{const r=_cR[eq.type];if(!r||!(+eq.seer2))return'';const s=+eq.seer2;const col=s>=r.estar?'var(--good)':s>=r.min?'var(--warn)':'var(--bad)';const lbl=s>=r.estar?'ENERGY STAR ✓':s>=r.min?'above minimum':'below federal minimum';return`<div class="unit" style="margin-top:3px"><strong>${eq.name||eq.type.replace(/_/g,' ')}</strong> SEER2: <strong style="color:${col}">${s.toFixed(1)}</strong> &middot; fed.&nbsp;min&nbsp;${r.min} &middot; ESTAR&nbsp;&ge;${r.estar} &middot; <span style="color:${col}">${lbl}</span>${s<r.min?` &middot; <button onclick="setHvac('cooling','${eq.id}','seer2',${r.def});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill&nbsp;${r.def}</button>`:''}</div>`;}).join('');})()}
+    ${(()=>{const _cR={central_ac:{min:13.4,estar:15.2,def:16.0},heat_pump_ducted:{min:14.3,estar:15.2,def:16.0},heat_pump_ductless:{min:14.3,estar:16.0,def:18.0},window_ac:{min:10.6,estar:11.9,def:12.0},ptac:{min:9.5,estar:11.0,def:10.0},pthp:{min:9.8,estar:11.9,def:11.0},gshp:{min:17.0,estar:20.0,def:20.0},wshp:{min:14.0,estar:17.0,def:17.0},portable_ac:{min:6.5,estar:9.0,def:8.0}};return coolList.map(eq=>{const r=_cR[eq.type];if(!r||!(+eq.seer2))return'';const s=+eq.seer2;const col=s>=r.estar?'var(--good)':s>=r.min?'var(--warn)':'var(--bad)';const lbl=s>=r.estar?'ENERGY STAR ✓':s>=r.min?'above minimum':'below current federal minimum for new units';return`<div class="unit" style="margin-top:3px"><strong>${eq.name||eq.type.replace(/_/g,' ')}</strong> SEER2: <strong style="color:${col}">${s.toFixed(1)}</strong> &middot; fed.&nbsp;min&nbsp;${r.min} &middot; ESTAR&nbsp;&ge;${r.estar} &middot; <span style="color:${col}">${lbl}</span>${s<r.min?` &middot; <button onclick="setHvac('cooling','${eq.id}','seer2',${r.def});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill&nbsp;${r.def}</button>`:''}</div>`;}).join('');})()}
     ` : '<div class="unit">No cooling system. Toggle "Has air-conditioning" in Building Info to add.</div>'}
 
     <div class="struct-subhdr">Domestic Hot Water (DHW)</div>
@@ -13717,7 +13724,7 @@ function renderResults(b, measures, hp) {
             <td data-label="Payback" style="white-space:nowrap;color:${m.payback===Infinity?'var(--muted)':m.payback<5?'var(--good)':m.payback<10?'var(--warn)':'var(--bad)'}">${m.payback===Infinity?'—':m.payback.toFixed(1)+' yr'}</td>
             <td data-label="PV Savings">$${fmt(Math.round(m.npvSave))}</td>
             <td data-label="SIR">${sirTag(m.sir)}<div class="bar-wrap" style="margin-top:3px;min-width:44px"><div class="bar" style="width:${(Math.min(100,m.sir/maxSir*100)).toFixed(1)}%;background:${m.sir>=1.5?'var(--good)':m.sir>=1.0?'var(--warn)':'var(--bad)'}"></div></div></td>
-            <td data-label="Cumul. SIR">${m.programEligible === false ? `<span class="tag" style="color:var(--muted)" title="No program price line covers this measure type — priced for reference only, never counted toward the funded package or portfolio SIR">No program line</span>` : m.funded ? `<span class="tag g">FUND${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>` : `<span class="tag b">SKIP${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>`}</td>
+            <td data-label="Cumul. SIR">${m.programEligible === false ? `<span class="tag" style="color:var(--muted)" title="No program price line covers this measure type — priced for reference only, never counted toward the funded package or portfolio SIR">No program line</span>` : m.funded ? `<span class="tag g">FUND${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>` : m.sir < 1.0 ? `<span class="tag b" title="Below SIR 1.0 on its own — not recommended and not counted toward the package ratio">SKIP</span>` : `<span class="tag b">SKIP${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>`}</td>
           </tr>`; }).join('')}</tbody>
           ${measuresTfoot}
         </table>
