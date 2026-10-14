@@ -13584,10 +13584,12 @@ function renderResults(b, measures, hp) {
   // = in the selected package. Unchecking marks state.meta.excluded_measures[name]
   // and drops the measure from THIS tally only — the engine still ranks it and
   // the funded package above is untouched, so the two package SIRs diverge and
-  // can be compared. The summed SIR here is a straight sum of independent line
-  // items: it does not model interaction between measures (e.g. air sealing
-  // changes the load an insulation upgrade is sized against), so this total is
-  // an additive estimate, not a whole-house-system recalculation.
+  // can be compared. The rows summed here already carry the NEAT interaction
+  // (generateMeasures walks air sealing, attic, wall, then equipment and derates
+  // each later measure for the load the earlier ones removed), so the sum of the
+  // checked rows is the sequenced package figure. The one gap: unchecking a
+  // measure does not re-run the walk, so a selected package without air sealing
+  // still shows the attic at its post-sealing savings, understating it.
   const selMs      = measures.filter(m => m.programEligible !== false && !m.userExcluded);
   const selCost    = selMs.reduce((s, m) => s + m.cost, 0);
   const selSave    = selMs.reduce((s, m) => s + m.annSave, 0);
@@ -13662,7 +13664,7 @@ function renderResults(b, measures, hp) {
     <td data-label="Cumul. SIR"><span class="tag ${portSirMrr>=1.0?'w':'b'}">Repair</span></td>
   </tr>` : '';
   const selRow = selMs.length > 0 ? `<tr class="measures-selected-row">
-    <td class="cell-wide" data-label="Measure"><strong>Selected package</strong><div style="font-size:10px;color:var(--muted)">${selMs.length} measure${selMs.length===1?'':'s'} checked &middot; additive estimate, not a whole-house interaction model</div></td>
+    <td class="cell-wide" data-label="Measure"><strong>Selected package</strong><div style="font-size:10px;color:var(--muted)">${selMs.length} measure${selMs.length===1?'':'s'} checked &middot; sum of the NEAT-sequenced rows${selMs.length < measures.filter(m => m.programEligible !== false).length ? '; unchecked measures are not re-sequenced out' : ''}</div></td>
     <td data-label="Cost"><strong>$${fmt(Math.round(selCost))}</strong></td>
     <td data-label="Ann. savings"><strong>$${fmtSv(selSave)}/yr</strong></td>
     <td data-label="Payback">${selPayback===Infinity?'—':selPayback.toFixed(1)+' yr'}</td>
