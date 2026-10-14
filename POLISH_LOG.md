@@ -775,3 +775,5 @@ coefficient added.
 - Cavity select layout (rig/cavity-cap): select rides the Preset/Measured line, so open roof rows keep their height on desktop (1440 px: unchanged); at touch widths the table CSS forces selects to full width, so .src-toggle wraps and every roof row grows by one select line (+45 px at 390, +42 at 768). Accepted design cost; Target R appears only on bound or overridden rows.
 
 - Restore-draft button: swapped the neon-green fill for the accent-on-dark pattern (green text + border on `--input-bg`), softened the glow. Contrast 15.2:1, verified on the rendered banner. Fill was too bright to read against.
+
+- Summary view: the "What this audit found" narrative is print-only (`.rpt-narrative`, screen-hidden, page 1 in the report); on screen the holds strip is followed by the KPI tiles and the two charts. Render-only, golden harness byte-identical.

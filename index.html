@@ -593,6 +593,12 @@ table.res td.hl{color:var(--accent)}
   .print-report-hdr .prh-v{color:#111}
   .print-report-hdr .prh-app{margin-top:4pt;font-size:8pt;color:#666}
 }
+/* "What this audit found" narrative is report prose; on screen the KPI tiles
+   and charts lead, so it prints on page 1 and never renders in the working view */
+.rpt-narrative{display:none}
+@media print{
+  .rpt-narrative{display:block!important}
+}
 /* print-only INPUT REPORT — methodology & source citations moved out of the
    input tables (admin directive 2026-07-28, msg 1531778419665145876; gclaw
    1531623341629374715). Screen forms stay minimal; the printed document
@@ -13194,7 +13200,7 @@ function renderResults(b, measures, hp) {
   const _narrSave = _fundNarr.reduce((s,m)=>s+m.annSave,0);
   const _narrPct  = totalCost > 0 ? _narrSave/totalCost*100 : 0;
   const summary = `
-    <div class="summary-card">
+    <div class="summary-card rpt-narrative">
       <h3 style="display:flex;align-items:center;justify-content:space-between;gap:8px">What this audit found${state.meta.address ? ' — ' + state.meta.address : ''}<button class="summary-copy-btn" id="summarycopybtn" onclick="copyResultsSummary()" title="Copy plain-text audit summary to clipboard">Copy</button></h3>
       <p>A ${_yb ? _yb + ' ' : ''}${_HT[state.meta.home_type] || 'home'}${_sqft ? ' of about ' + fmt(Math.round(_sqft)) + ' square feet' : ''}${state.climate.town ? ' in ' + state.climate.town : ''}, costing roughly <span class="big">$${fmt(Math.round(totalCost))}</span> a year to heat, cool, and run hot water.</p>
       ${(() => {
@@ -13738,8 +13744,10 @@ function renderResults(b, measures, hp) {
     <div class="rpt-only">A measure is funded when cumulative savings-to-investment ratio stays at or above 1.0 through the priority sequence. A measure below that threshold fell short at the fuel prices and unit costs recorded on page 4, and would be reconsidered if either changes. A measure with no program line is a recommendation only, outside this program's scope of work, and is not reconsidered by a price change.</div></div>` : '';
 
   const _rdiv = (label) => `<div class="results-section-divider">${label}</div>`;
-  // Report page order, and the same order on screen so the two agree:
-  //   1  who/what, safety holds, the bottom line, where the money goes
+  // Report page order, and the same order on screen so the two agree, with one
+  // exception: the "What this audit found" narrative (summary) is print-only, so
+  // the screen opens on the holds and then the KPI tiles:
+  //   1  who/what, safety holds, the narrative, the bottom line, where the money goes
   //   2  where the heat goes, what to do about it
   //   3  loads, equipment, envelope performance — the technical record
   //   4  methodology and sources, then Appendix A
