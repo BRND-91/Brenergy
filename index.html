@@ -8740,7 +8740,13 @@ function generateMeasures(s, baseline) {
           note:`Effective R-${er.r_eff.toFixed(0)} → R-${r_new} loose-fill cellulose over ${Math.round(_an)} sf net${_bafN ? `, incl. ${_bafN} eave vent baffles` : ''}, life=25yr${_abNote}`,
           cite:'SWS 4.1005.4' });
       }
-      if (a.kind==='wall' && er.r_eff < 14) {
+      // Dense-pack goes into an empty cavity. Batts or any filled layer already in
+      // the bay rule the measure out, whatever their condition reads as R.
+      const _cavFilled = (a.meas && a.meas.on)
+        ? measLayers(a.meas).some(L => L.material && L.material !== 'none' && +L.depth > 0)
+        : a.preset ? (((getAssembly(a.preset) || {}).cav_r || 0) > 0)
+        : ((a.custom && +a.custom.cav_r) || 0) > 0;
+      if (a.kind==='wall' && !_cavFilled && er.r_eff < 14) {
         // Dense-pack to R-21 or R-15.
         // Pre-1935 stock is full-dimension lumber: a "2x4" stud is a true 4", so the
         // cavity takes 4.0" of dense-pack at 3.6 R/in = R-14.4 rather than the R-13
@@ -12189,8 +12195,10 @@ function setGeom(id, k, v) {
     if (provOwner('geom.' + id + '.perimeter') !== 'user')      g.perimeter      = Math.round(2 * (L + W));
   }
   g[k] = v;
-  // Live update derived display in the unit row, but don't auto-apply (user must click 'Apply geometry')
-  renderAll();
+  // Live update derived display in the unit row, but don't auto-apply (user must
+  // click 'Apply geometry'). recalc re-runs validation and autosaves, so the
+  // street-facing pick survives a refresh.
+  renderAll(); recalc();
 }
 function addStructure() {
   const n = nextStructId++;
@@ -12436,7 +12444,16 @@ function validateInputs(s) {
     if (nonpos(st.cond_floor_area))   err(`${tag}: conditioned area is blank or ≤0.`, 'structures_envelope');
     // Frontage is measured data. With it unanswered the per-orientation wall split is
     // an even quarter each, so solar gain and orientation-specific measures are off.
-    if (st.geometry && !effLongAxis(st.geometry)) err(`${tag}: street-facing wall not set — wall area is split evenly across N/E/S/W and per-orientation results are unreliable.`, 'structures_envelope');
+    // A wall area the auditor typed is user-locked and never takes the split, so a
+    // structure whose walls are all typed has nothing riding on the axis.
+    if (st.geometry && !effLongAxis(st.geometry)) {
+      const _walls = (st.assemblies || []).filter(a => a.kind === 'wall');
+      const _allTyped = _walls.length > 0 && _walls.every(a => provOwner('asm.' + st.id + '.' + a.id + '.area') === 'user');
+      const _fs = st.geometry.long_axis;
+      if (!_allTyped) err((_fs === 'short' || _fs === 'long')
+        ? `${tag}: street-facing wall is set but the front facade direction on the Building card is blank or diagonal, so the long axis cannot resolve — wall area is split evenly across N/E/S/W and per-orientation results are unreliable.`
+        : `${tag}: street-facing wall not set — wall area is split evenly across N/E/S/W and per-orientation results are unreliable.`, 'structures_envelope');
+    }
     if (nonpos(st.cond_volume)) err(`${tag}: conditioned volume is blank or ≤0 — infiltration load breaks.`, 'structures_envelope');
     if ((st.leak_estimate||'tested')==='tested' && nonpos(st.cfm50))
       warn(`${tag}: leak set to "tested" but CFM50 is blank or ≤0 — pick a qualitative estimate or enter the blower-door number.`, 'structures_envelope');
@@ -13212,6 +13229,11 @@ function renderResults(b, measures, hp) {
   const _HT = {detached:'single-family home', attached:'attached home', rowhouse:'rowhouse', duplex:'two-family', townhouse:'townhouse', mobile:'manufactured home', multifamily:'multifamily building'};
   const _yb  = +state.meta.year_built || 0;
   const _sqft = state.structures.reduce((s,st)=>s+(+st.cond_floor_area||0),0);
+  // Hold registry read once here so the narrative and the KPI tiles can name an
+  // open gate ahead of any economics; the H&S card and the gate strip reuse it.
+  const _holdRows = buildHolds();
+  const _openGates = _holdRows.filter(h => (h.status === 'blocked' || h.status === 'not_tested') && h.blocks.length > 0);
+  const _gateNames = _openGates.map(h => HOLD_LABEL[h.id] || h.id).join(', ');
   const _fundNarr = measures.filter(m => m.funded);
   const _narrTop = [..._fundNarr].sort((a,b2)=>b2.annSave-a.annSave).slice(0,3);
   const _narrCost = _fundNarr.reduce((s,m)=>s+m.cost,0);
@@ -13220,6 +13242,7 @@ function renderResults(b, measures, hp) {
   const summary = `
     <div class="summary-card rpt-narrative">
       <h3 style="display:flex;align-items:center;justify-content:space-between;gap:8px">What this audit found${state.meta.address ? ' — ' + state.meta.address : ''}<button class="summary-copy-btn" id="summarycopybtn" onclick="copyResultsSummary()" title="Copy plain-text audit summary to clipboard">Copy</button></h3>
+      ${_openGates.length ? `<p><strong>${_openGates.length} pre-weatherization gate${_openGates.length === 1 ? ' is' : 's are'} open: ${_gateNames}.</strong> ${_openGates.some(h => h.status === 'blocked') ? 'A failed test blocks the work it covers until it is corrected and re-tested' : 'An untested gate holds every measure it covers until it is tested and passes'}; the figures below assume the gates clear.</p>` : ''}
       <p>A ${_yb ? _yb + ' ' : ''}${_HT[state.meta.home_type] || 'home'}${_sqft ? ' of about ' + fmt(Math.round(_sqft)) + ' square feet' : ''}${state.climate.town ? ' in ' + state.climate.town : ''}, costing roughly <span class="big">$${fmt(Math.round(totalCost))}</span> a year to heat, cool, and run hot water.</p>
       ${(() => {
         // Item 11: never assert a blower-door test the record does not carry.
@@ -13317,7 +13340,7 @@ function renderResults(b, measures, hp) {
         ${donutChart(_euse, {v:'$'+fmt(Math.round(b.annual.total)), l:'per year', s:'hover a slice'})}
         ${_preFundedMs.length > 0 ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 14px 12px;padding:7px 10px;border-radius:5px;background:rgba(61,255,139,.06);font-size:11px" title="Projected annual energy cost after all funded measures are installed. Derived from measure annual savings; does not account for fuel price changes."><span style="color:var(--good);font-weight:600">After ${_preFundedMs.length} funded measure${_preFundedMs.length===1?'':'s'}</span><span style="color:var(--muted)">−$${fmtSvC(_preFundedSave)}/yr</span><span style="color:var(--good);font-weight:700;font-size:13px">≈ $${fmtSvC(b.annual.total-_preFundedSave)}</span></div>` : ''}
       </div>
-      <div class="note">Solar passive credit: ${(b.annual.solar_credit/1e6).toFixed(2)} MMBTU/yr · Free heat: ${(b.annual.free_ig/1e6).toFixed(2)} MMBTU/yr.</div>
+      <div class="note">${b.vbdh ? `Gains enter through each month's balance point, internal first and solar on the margin: internal ${(b.annual.free_ig/1e6).toFixed(2)} MMBTU/yr · solar ${(b.annual.solar_credit/1e6).toFixed(2)} MMBTU/yr.` : `Solar passive credit: ${(b.annual.solar_credit/1e6).toFixed(2)} MMBTU/yr · Free heat: ${(b.annual.free_ig/1e6).toFixed(2)} MMBTU/yr, both taken off an HDD65 gross.`}</div>
       <div class="note note-method">Free-heat credit assumes Audit-flow 55% internal-gain utilization.</div>
     </div>
   `;
@@ -13520,6 +13543,7 @@ function renderResults(b, measures, hp) {
   // Sorted display copy — does not mutate engine order, computed SIR rank, or cumulative SIR.
   // fundedMs/fundedCost/portSir/maxSir all derive from the original `measures` array below.
   const _si = k => _measuresSortKey === k ? (_measuresSortDir === 'asc' ? ' ▲' : ' ▼') : '';
+  const _rankOrder = _measuresSortKey === 'sir' && _measuresSortDir === 'desc';
   const _bestSirM = measures.length >= 2 ? measures.reduce((b, m) => m.sir > b.sir ? m : b, measures[0]) : null;
   const displayMeasures = [...measures].sort((a, b) => {
     if (_measuresSortKey === 'name') return _measuresSortDir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
@@ -13581,7 +13605,7 @@ function renderResults(b, measures, hp) {
       <div class="metric orange" title="Total installed cost of every measure that meets the funding threshold.">
         <div class="metric-label">Recommended Work</div>
         <div class="metric-value">${fundedMs.length ? '$'+fmt(Math.round(fundedCost)) : '—'}</div>
-        <div class="metric-sub">${fundedMs.length ? fundedMs.length + ' measure' + (fundedMs.length===1?'':'s') + ' · recommended' : 'nothing meets the funding threshold'}</div>
+        <div class="metric-sub">${_openGates.length ? `${_openGates.length} gate${_openGates.length === 1 ? '' : 's'} open (${_gateNames}) · ` : ''}${fundedMs.length ? fundedMs.length + ' measure' + (fundedMs.length===1?'':'s') + (_openGates.length ? ' held' : ' · recommended') : 'nothing meets the funding threshold'}</div>
       </div>
       <div class="metric ${fundedSave > 0 ? 'good' : 'warn'}" title="Estimated reduction in the annual energy bill once the recommended work is complete.">
         <div class="metric-label">Saves Each Year</div>
@@ -13685,7 +13709,7 @@ function renderResults(b, measures, hp) {
     <div class="card${_rcc('measures')}" id="rcard-measures"><div class="card-hdr collapsible" style="display:flex;align-items:center;flex-wrap:wrap" onclick="toggleCard('measures', event)">Recommended Measures — SIR Ranking<span onclick="event.stopPropagation()">${_progSel}</span><button class="measures-filter-btn" id="measuresFilterBtn" onclick="toggleMeasureFilter()" title="Show all measures or funded package only">${_measuresShowAll ? 'Funded only' : 'Show all'}</button>${_ineligCount ? `<button class="measures-filter-btn" id="measuresIneligBtn" onclick="toggleIneligibleFilter()" title="Show or hide measures with no program price line or marked out of scope">${_hideIneligible ? 'Show out-of-scope' : 'Hide out-of-scope'}</button>` : ''}<button class="measures-csv-btn" onclick="downloadMeasuresCSV()" title="Download measures list as CSV — sorted by active column, includes all measures">↓ CSV</button><span class="card-chev" aria-hidden="true" style="margin-left:0">&#9662;</span></div>
       <div class="card-body" style="padding:0">
         <table class="res measures-res">
-          <thead><tr><th class="sortable" onclick="sortMeasures('name')" title="Sort alphabetically by measure name">Measure${_si('name')}</th><th class="sortable" onclick="sortMeasures('cost')" title="Sort by installed cost">Cost${_si('cost')}</th><th class="sortable" onclick="sortMeasures('annSave')" title="Sort by annual savings (default)">Ann. savings${_si('annSave')}</th><th class="sortable" onclick="sortMeasures('payback')" title="Sort by simple payback period">Payback${_si('payback')}</th><th class="sortable" onclick="sortMeasures('npvSave')" title="Sort by present value of savings">PV Savings${_si('npvSave')}</th><th class="sortable" onclick="sortMeasures('sir')" title="Sort by individual SIR">SIR${_si('sir')}</th><th title="Cumulative SIR in engine-ranked order — click Ann. savings to restore default">Cumul. SIR</th></tr></thead>
+          <thead><tr><th class="sortable" onclick="sortMeasures('name')" title="Sort alphabetically by measure name">Measure${_si('name')}</th><th class="sortable" onclick="sortMeasures('cost')" title="Sort by installed cost">Cost${_si('cost')}</th><th class="sortable" onclick="sortMeasures('annSave')" title="Sort by annual savings (default)">Ann. savings${_si('annSave')}</th><th class="sortable" onclick="sortMeasures('payback')" title="Sort by simple payback period">Payback${_si('payback')}</th><th class="sortable" onclick="sortMeasures('npvSave')" title="Sort by present value of savings">PV Savings${_si('npvSave')}</th><th class="sortable" onclick="sortMeasures('sir')" title="Sort by individual SIR">SIR${_si('sir')}</th><th title="Cumulative SIR down the SIR rank order, the order the funded package is cut in — the running figure shows only while the table is in that order; click SIR to restore it">Cumul. SIR</th></tr></thead>
           <tbody>${displayMeasures.map(m => { const _mOpen = _measOpenSet.has(m.name); return `<tr class="${m.funded?'m-row-fund':'m-row-skip'}${m.programEligible===false?' m-row-ineligible':''}${m.programEligible===false&&_hideIneligible?' m-hidden-inelig':''}${m.userExcluded?' m-row-excluded':''} m-meas-row${_mOpen?' meas-open':''}" data-mname="${_escA(m.name)}" style="${!m.funded?'opacity:0.55':''}">
             <td class="cell-wide meas-name-cell" data-label="Measure" onclick="toggleMeasRow('${_escJs(m.name)}',event)" role="button" tabindex="0" aria-expanded="${_mOpen}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMeasRow('${_escJs(m.name)}',event)}"><div style="font-weight:500">${m.programEligible === false ? '' : `<input type="checkbox" class="meas-sel-chk" ${m.userExcluded?'':'checked'} onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onchange="toggleMeasExcluded('${_escJs(m.name)}')" aria-label="Keep ${_escA(m.name)} in scope — uncheck to mark it out of scope" title="Uncheck to move this measure out of scope">`}<span class="meas-chev" aria-hidden="true">${_mOpen?'▾':'▸'}</span>${MTYPE_SHORT[m.measureType]?`<span class="mtype-badge mtype-${m.measureType}">${MTYPE_SHORT[m.measureType]}</span>`:''} ${m===_bestSirM?`<span class="best-roi-star" aria-label="Best ROI" title="Highest individual SIR in this audit — best return on investment">★</span>`:''}${m.name}</div>${(()=>{const _n=splitMeasNote(m.note,m.cite,m.extra);return `<div style="font-size:10px;color:var(--muted)">${_n.screen}</div>${_n.full?`<div class="meas-note-full">${_n.full}</div>`:''}`;})()}</td>
             <td data-label="Cost"${m.costSrc ? ` title="${String(m.costSrc).replace(/"/g,'&quot;')}"` : ''}>$${fmt(Math.round(m.cost))}${m.costEst ? '<span style="color:var(--warn);font-size:10px" title="Not a program price line — screening estimate">*</span>' : ''}</td>
@@ -13693,7 +13717,7 @@ function renderResults(b, measures, hp) {
             <td data-label="Payback" style="white-space:nowrap;color:${m.payback===Infinity?'var(--muted)':m.payback<5?'var(--good)':m.payback<10?'var(--warn)':'var(--bad)'}">${m.payback===Infinity?'—':m.payback.toFixed(1)+' yr'}</td>
             <td data-label="PV Savings">$${fmt(Math.round(m.npvSave))}</td>
             <td data-label="SIR">${sirTag(m.sir)}<div class="bar-wrap" style="margin-top:3px;min-width:44px"><div class="bar" style="width:${(Math.min(100,m.sir/maxSir*100)).toFixed(1)}%;background:${m.sir>=1.5?'var(--good)':m.sir>=1.0?'var(--warn)':'var(--bad)'}"></div></div></td>
-            <td data-label="Cumul. SIR">${m.programEligible === false ? `<span class="tag" style="color:var(--muted)" title="No program price line covers this measure type — priced for reference only, never counted toward the funded package or portfolio SIR">No program line</span>` : m.funded ? `<span class="tag g">FUND ${m.cumSIR.toFixed(2)}</span>` : `<span class="tag b">SKIP ${m.cumSIR.toFixed(2)}</span>`}</td>
+            <td data-label="Cumul. SIR">${m.programEligible === false ? `<span class="tag" style="color:var(--muted)" title="No program price line covers this measure type — priced for reference only, never counted toward the funded package or portfolio SIR">No program line</span>` : m.funded ? `<span class="tag g">FUND${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>` : `<span class="tag b">SKIP${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>`}</td>
           </tr>`; }).join('')}</tbody>
           ${measuresTfoot}
         </table>
@@ -13724,7 +13748,6 @@ function renderResults(b, measures, hp) {
   // ── HEALTH & SAFETY ALERTS + TIER 0 GATE STRIP (Stage 6a/6d) ──────────
   // Both read the shared hold registry, so the vermiculite/K&T holds entered
   // on the Exterior card reach the report instead of dying input-side.
-  const _holdRows = buildHolds();
   const fails = _holdRows.filter(h => h.status === 'blocked').map(h => h.msg);
   const hsCard = fails.length ? `
     <div class="card${_rcc('holds')}" id="rcard-holds"><div class="card-hdr collapsible" onclick="toggleCard('holds', event)">⚠ Health &amp; Safety Holds${_rch()}</div>
@@ -13960,7 +13983,11 @@ const _wizC = () => ((state.hvac.cooling[0] || {}).id || 'c1');
 const _wizD = () => ((state.hvac.dhw[0] || {}).id || 'dh1');
 let _measuresShowAll = true;
 let _hideIneligible = true;
-let _measuresSortKey = 'annSave'; // Stage 8: default rank by absolute savings, not SIR (SIR 3.0 saving $40 outranked SIR 1.5 saving $400)
+// Default order is the engine's SIR rank, the order the cumulative-SIR walk runs
+// in, so the Cumul. SIR column reads monotone down the page. Any other sort
+// shows FUND/SKIP without the running figure, since that figure only means
+// something in rank order.
+let _measuresSortKey = 'sir';
 let _measuresSortDir = 'desc';
 let _lastMeasures = [];
 // mobile measures card: which rows are expanded to show Cost/Ann.savings/Payback/NPV/SIR/Cumul.SIR.
