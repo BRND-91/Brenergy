@@ -12456,15 +12456,18 @@ function validateInputs(s) {
     if (nonpos(st.cond_floor_area))   err(`${tag}: conditioned area is blank or ≤0.`, 'structures_envelope');
     // Frontage is measured data. With it unanswered the per-orientation wall split is
     // an even quarter each, so solar gain and orientation-specific measures are off.
-    // A wall area the auditor typed is user-locked and never takes the split, so a
-    // structure whose walls are all typed has nothing riding on the axis.
+    // The split only reaches the engine through applyGeometry, which marks the wall
+    // areas it writes 'wizard'. A seed default or a typed area never took the split,
+    // so the error fires only when a wall area on this structure came from the
+    // geometry card while the axis was unresolved. The per-row orientation is the
+    // label on each wall; it does not say which orientations carry the long walls.
     if (st.geometry && !effLongAxis(st.geometry)) {
       const _walls = (st.assemblies || []).filter(a => a.kind === 'wall');
-      const _allTyped = _walls.length > 0 && _walls.every(a => provOwner('asm.' + st.id + '.' + a.id + '.area') === 'user');
+      const _anyDerived = _walls.some(a => provOwner('asm.' + st.id + '.' + a.id + '.area') === 'wizard');
       const _fs = st.geometry.long_axis;
-      if (!_allTyped) err((_fs === 'short' || _fs === 'long')
-        ? `${tag}: street-facing wall is set but the front facade direction on the Building card is blank or diagonal, so the long axis cannot resolve — wall area is split evenly across N/E/S/W and per-orientation results are unreliable.`
-        : `${tag}: street-facing wall not set — wall area is split evenly across N/E/S/W and per-orientation results are unreliable.`, 'structures_envelope');
+      if (_anyDerived) err((_fs === 'short' || _fs === 'long')
+        ? `${tag}: Geometry → Street-facing wall is set but the front facade direction on the Building card is blank or diagonal, so the long axis cannot resolve. The auto-derived wall areas are split evenly across N/E/S/W and per-orientation results are unreliable. Set the facade direction to N/E/S/W, or set the axis directly, then apply geometry again.`
+        : `${tag}: Geometry → Street-facing wall is unanswered, and the wall areas were auto-derived from the footprint, so they are split evenly across N/E/S/W and per-orientation results are unreliable. Pick the street-facing wall and apply geometry again, or type each wall area.`, 'structures_envelope');
     }
     if (nonpos(st.cond_volume)) err(`${tag}: conditioned volume is blank or ≤0 — infiltration load breaks.`, 'structures_envelope');
     if ((st.leak_estimate||'tested')==='tested' && nonpos(st.cfm50))
@@ -13630,13 +13633,23 @@ function renderResults(b, measures, hp) {
         <div class="metric-sub">${portPayback===Infinity?'no payback at current prices':'years · portfolio SIR '+portSir.toFixed(2)}</div>
       </div>
     </div>`;
+  // Air sealing funds as a prerequisite regardless of its own SIR (see the walk in
+  // generateMeasures), so the package label names that rule whenever it is the
+  // reason a funded line, or the package itself, sits under 1.0. Without the flag
+  // "1 measure · SIR ≥ 1.0" next to "SIR 0.88" reads as a sort error.
+  const _prereqSub1 = fundedMs.some(m => m.measureType === 'air_sealing' && m.sir < 1.0);
+  const _allPrereq  = fundedMs.length > 0 && fundedMs.every(m => m.measureType === 'air_sealing');
+  const _pkgLabel   = _allPrereq ? 'air sealing prerequisite · funded regardless of SIR'
+                    : _prereqSub1 ? 'SIR &ge; 1.0 + air sealing prerequisite'
+                    : 'SIR &ge; 1.0';
+  const _pkgSirTitle = _prereqSub1 && portSir < 1.0 ? ' title="Package SIR is under 1.0 because air sealing is funded as a prerequisite regardless of its own SIR; its cost counts in the denominator"' : '';
   const fundedRow = fundedMs.length > 0 ? `<tr class="measures-portfolio-row">
-    <td class="cell-wide" data-label="Measure"><strong>Funded package</strong><div style="font-size:10px;color:var(--muted)">${fundedMs.length} measure${fundedMs.length===1?'':'s'} · SIR &ge; 1.0</div></td>
+    <td class="cell-wide" data-label="Measure"><strong>Funded package</strong><div style="font-size:10px;color:var(--muted)">${fundedMs.length} measure${fundedMs.length===1?'':'s'} · ${_pkgLabel}</div></td>
     <td data-label="Cost"><strong>$${fmt(Math.round(fundedCost))}</strong></td>
     <td data-label="Ann. savings"><strong>$${fmtSv(fundedSave)}/yr</strong></td>
     <td data-label="Payback">${portPayback===Infinity?'—':portPayback.toFixed(1)+' yr'}</td>
     <td data-label="PV Savings"><strong>$${fmt(Math.round(fundedNpv))}</strong></td>
-    <td data-label="SIR"><span class="tag ${portSirCls}">SIR ${portSir.toFixed(2)}</span>${_mrrTag(portSirMrr, fundedCost)}<div class="bar-wrap" style="margin-top:3px;min-width:44px"><div class="bar" style="width:${(Math.min(100,portSir/maxSir*100)).toFixed(1)}%;background:${portSirCls==='g'?'var(--good)':portSirCls==='w'?'var(--warn)':'var(--bad)'}"></div></div></td>
+    <td data-label="SIR"><span class="tag ${portSirCls}"${_pkgSirTitle}>SIR ${portSir.toFixed(2)}</span>${_mrrTag(portSirMrr, fundedCost)}<div class="bar-wrap" style="margin-top:3px;min-width:44px"><div class="bar" style="width:${(Math.min(100,portSir/maxSir*100)).toFixed(1)}%;background:${portSirCls==='g'?'var(--good)':portSirCls==='w'?'var(--warn)':'var(--bad)'}"></div></div></td>
     <td data-label="Cumul. SIR"><span class="tag g">Portfolio</span></td>
   </tr>` : '';
   const mrrRow = mrrTotal > 0 ? `<tr class="measures-mrr-row">
@@ -13754,7 +13767,7 @@ function renderResults(b, measures, hp) {
         if (_ineligN > 0) _parts.push(`${_ineligN} measure${_ineligN===1?' has':' have'} no program price line and ${_ineligN===1?'is':'are'} shown for reference only`);
         if (_exclN > 0) _parts.push(`${_exclN} measure${_exclN===1?' was':'s were'} removed from the selected package by the auditor`);
         return _parts.length ? `<div class="rpt-only">${_parts.join('; ')}. Listed in Appendix A.</div>` : ''; })()}
-      <div class="note note-method">Installed costs are <strong>${pricingLabel()}</strong> unit prices; each cost derives from a program line item and measured quantity. A <span style="color:var(--warn)">*</span> means no program line covers that measure, so the figure is a screening estimate. SIR = PV(savings) / installed cost at 3% discount, present value of savings only, not a true NPV. Lives: air seal 7 yr; attic 25 yr; wall/duct/window/CI 20–25 yr; HVAC/HP 15 yr. Ranked by individual SIR; FUND if cumulative SIR ≥ 1.0. Row savings are computed in NEAT priority sequence, each measure against the house as the measures ahead of it left it, so the rows sum to the package figure without overstating; summing standalone estimates would double-count load. Savings are displayed rounded (rows to the nearest $10, package and headline figures to the nearest $100); SIR, payback, and PV compute on unrounded values. A measure with no program line at all (e.g. whole-window replacement) never enters the cumulative walk or funded package, regardless of where its individual SIR would rank it. A major repair (MRR) is a quoted repair cost drawn from the program's repair funding pot: it produces no savings and is not ranked, but its dollars sit in the package SIR denominator, so the "w/ MRR" figure is the whole-job cost-effectiveness test. Unchecking a measure removes it from the selected package only; the funded package is the program's ranking and does not move.</div>
+      <div class="note note-method">Installed costs are <strong>${pricingLabel()}</strong> unit prices; each cost derives from a program line item and measured quantity. A <span style="color:var(--warn)">*</span> means no program line covers that measure, so the figure is a screening estimate. SIR = PV(savings) / installed cost at 3% discount, present value of savings only, not a true NPV. Lives: air seal 7 yr; attic 25 yr; wall/duct/window/CI 20–25 yr; HVAC/HP 15 yr. Ranked by individual SIR; FUND if cumulative SIR ≥ 1.0. Air sealing is a prerequisite measure: funded with the insulation regardless of its own SIR, its cost in the package denominator, so a package whose only funded line is air sealing can carry an SIR under 1.0. Row savings are computed in NEAT priority sequence, each measure against the house as the measures ahead of it left it, so the rows sum to the package figure without overstating; summing standalone estimates would double-count load. Savings are displayed rounded (rows to the nearest $10, package and headline figures to the nearest $100); SIR, payback, and PV compute on unrounded values. A measure with no program line at all (e.g. whole-window replacement) never enters the cumulative walk or funded package, regardless of where its individual SIR would rank it. A major repair (MRR) is a quoted repair cost drawn from the program's repair funding pot: it produces no savings and is not ranked, but its dollars sit in the package SIR denominator, so the "w/ MRR" figure is the whole-job cost-effectiveness test. Unchecking a measure removes it from the selected package only; the funded package is the program's ranking and does not move.</div>
     </div>` : '';
 
   // ── HEALTH & SAFETY ALERTS + TIER 0 GATE STRIP (Stage 6a/6d) ──────────
