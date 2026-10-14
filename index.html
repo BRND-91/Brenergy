@@ -7807,6 +7807,7 @@ function urlState() {
 const LS_KEY = 'brenergy_autosave_v1';
 const LS_AUD = 'brenergy_auditor_name';
 function saveLocal() {
+  if (_holdAutosave) return;  // a restore decision is pending; the slot still holds the draft
   try { localStorage.setItem(LS_KEY, JSON.stringify({ savedAt: Date.now(), state })); _dirty = false; }
   catch(e) { /* quota exceeded or private mode; silently skip */ }
 }
@@ -13080,7 +13081,7 @@ function recalc() {
   }
   saveLocal();
   const _sb = document.getElementById('hdrSavedBadge');
-  if (_sb) {
+  if (_sb && !_holdAutosave) {  // no "saved" tick while the draft slot is held
     const _t = new Date();
     _sb.textContent = '✓ ' + String(_t.getHours()).padStart(2,'0') + ':' + String(_t.getMinutes()).padStart(2,'0');
     _sb.style.display = '';
@@ -14152,6 +14153,9 @@ let _lastAnnualTotal = null;
 const _cardOpen = {};  // rcard key → false = collapsed; missing/true = open (default)
 let _mobileCardsInitialized = false; // set true after first-recalc auto-collapse on small screens
 let _dirty = false; // true when any input has changed since the last saveLocal()
+// True while the "Unsaved audit draft found" banner is up. saveLocal() writes nothing
+// then, so the init-time recalc() and any early edit cannot overwrite the draft slot.
+let _holdAutosave = false;
 const WIZ_Q = [
   { id: 'intro', type: 'intro', title: 'Guided audit',
     body: `<p>Twenty questions, most of them one tap. Answers derive the fields underneath: climate from the town, assembly R-values and air leakage from the vintage, wall and roof areas from the footprint, equipment efficiencies from the appliance types.</p>
@@ -14508,8 +14512,9 @@ function applyCardA11y() {
 function _offerDraftRestore(saved) {
   // Replaces the old init-time confirm(): a native dialog during load blocks
   // domcontentloaded, stalling any automated/headless visit for its full nav
-  // timeout. The draft is captured here because the init-time recalc() below
-  // autosaves the fresh default state over the localStorage slot.
+  // timeout. The slot is held (see _holdAutosave) until Restore or Dismiss, so the
+  // init-time recalc() below cannot autosave the fresh default state over the draft.
+  _holdAutosave = true;
   const when = new Date(saved.savedAt).toLocaleString();
   const bar = document.createElement('div');
   bar.className = 'restore-banner';
@@ -14531,12 +14536,15 @@ function _offerDraftRestore(saved) {
   yes.addEventListener('click', () => {
     state = saved.state;
     if (!state._prov) state._prov = {};
+    _holdAutosave = false;
     _recomputeNextIds();
     renderAll();
     recalc();
     bar.remove();
   });
-  no.addEventListener('click', () => bar.remove());
+  // Dismiss leaves the slot alone: the draft stays until the auditor's next
+  // committed edit or Recalculate writes the current state.
+  no.addEventListener('click', () => { _holdAutosave = false; bar.remove(); });
   const btns = document.createElement('div');
   btns.className = 'rb-btns';
   btns.append(yes, no);
