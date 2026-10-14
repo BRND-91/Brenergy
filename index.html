@@ -8965,10 +8965,15 @@ function generateMeasures(s, baseline) {
   upgrades.forEach(u => {
     u.userExcluded = !!_excl[u.name];
     if (u.programEligible === false) { u.cumSIR = null; u.funded = false; return; }
-    if (u.sir < 1.0) { u.cumSIR = cumCost > 0 ? cumNPV/cumCost : 0; u.funded = false; return; }
+    // Air sealing is a prerequisite, never a SKIP: the air barrier is what makes
+    // the insulation perform, and insulating over a leaky ceiling moves air and
+    // moisture into a colder attic where the dew point now sits. It is funded
+    // regardless of its own SIR and its cost counts against the package ratio.
+    const _prereq = u.measureType === 'air_sealing';
+    if (u.sir < 1.0 && !_prereq) { u.cumSIR = cumCost > 0 ? cumNPV/cumCost : 0; u.funded = false; return; }
     cumNPV += u.npvSave; cumCost += u.cost;
     u.cumSIR = cumCost > 0 ? cumNPV/cumCost : 0;
-    u.funded = u.cumSIR >= 1.0;
+    u.funded = _prereq || u.cumSIR >= 1.0;
   });
   return upgrades;
 }
@@ -13724,7 +13729,7 @@ function renderResults(b, measures, hp) {
             <td data-label="Payback" style="white-space:nowrap;color:${m.payback===Infinity?'var(--muted)':m.payback<5?'var(--good)':m.payback<10?'var(--warn)':'var(--bad)'}">${m.payback===Infinity?'—':m.payback.toFixed(1)+' yr'}</td>
             <td data-label="PV Savings">$${fmt(Math.round(m.npvSave))}</td>
             <td data-label="SIR">${sirTag(m.sir)}<div class="bar-wrap" style="margin-top:3px;min-width:44px"><div class="bar" style="width:${(Math.min(100,m.sir/maxSir*100)).toFixed(1)}%;background:${m.sir>=1.5?'var(--good)':m.sir>=1.0?'var(--warn)':'var(--bad)'}"></div></div></td>
-            <td data-label="Cumul. SIR">${m.programEligible === false ? `<span class="tag" style="color:var(--muted)" title="No program price line covers this measure type — priced for reference only, never counted toward the funded package or portfolio SIR">No program line</span>` : m.funded ? `<span class="tag g">FUND${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>` : m.sir < 1.0 ? `<span class="tag b" title="Below SIR 1.0 on its own — not recommended and not counted toward the package ratio">SKIP</span>` : `<span class="tag b">SKIP${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>`}</td>
+            <td data-label="Cumul. SIR">${m.programEligible === false ? `<span class="tag" style="color:var(--muted)" title="No program price line covers this measure type — priced for reference only, never counted toward the funded package or portfolio SIR">No program line</span>` : m.funded ? `<span class="tag g"${m.measureType === 'air_sealing' && m.sir < 1.0 ? ' title="Prerequisite: air sealing is funded with the insulation regardless of its own SIR"' : ''}>FUND${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>` : m.sir < 1.0 ? `<span class="tag b" title="Below SIR 1.0 on its own — not recommended and not counted toward the package ratio">SKIP</span>` : `<span class="tag b">SKIP${_rankOrder ? ' ' + m.cumSIR.toFixed(2) : ''}</span>`}</td>
           </tr>`; }).join('')}</tbody>
           ${measuresTfoot}
         </table>

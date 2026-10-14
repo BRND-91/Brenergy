@@ -788,3 +788,5 @@ coefficient added.
 - Funding rule: a measure below SIR 1.0 on its own is never funded and sits out of the cumulative walk, so a sub-1 HPWH or air-seal row no longer rides the package ratio into FUND or pulls it down; its Cumul. SIR cell shows the package ratio without it.
 - Narrow-width measure cards keep Cost, Ann. savings and SIR on the collapsed card in a three-up row; Payback, PV and Cumul. SIR still open on tap.
 - HVAC efficiency label: "below federal minimum" reads "below current federal minimum for new units", since an existing boiler is not out of code.
+
+- Air sealing is a prerequisite measure: funded regardless of its own SIR and counted in the cumulative walk, never SKIP. The air barrier is what makes insulation perform; insulating over a leaky ceiling pushes air and moisture into a colder attic.
