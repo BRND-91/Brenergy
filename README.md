@@ -83,7 +83,7 @@ rounded to make an output look better. A changed coefficient gets its source rec
 ID outside that set does not get referenced.
 
 **Safety over efficiency.** Combustion reads state hazards definitively and are never softened
-by a good efficiency number. See `ctSummary`, `ctHints`, `cazWorstCase` near the CAZ panel.
+by a good efficiency number. See `ctSummary`, `ctHints`, `cazSummary` near the CAZ panel.
 
 **No prose on a working screen.** On-screen text is a field label, a value, a validation
 error, or a required action. Methodology, derivations, source citations, and legends are

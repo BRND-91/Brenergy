@@ -484,7 +484,6 @@ table.res td.hl{color:var(--accent)}
 .caz-table th{text-align:left;padding:4px 6px;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
 .caz-table td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.04)}
 .caz-row-label{font-weight:600;font-size:11px;white-space:nowrap}
-.nfa-surplus{background:var(--tag-good);color:var(--good)}
 
 /* duct surface area calculator */
 .duct-calc{margin-top:8px;padding:10px;border:1px solid var(--border);border-radius:6px;background:rgba(20,22,31,.5)}
@@ -12103,7 +12102,6 @@ function cazSummary(caz) {
 function renderCAZPanel() {
   const caz = state.caz;
   const worst = cazWorstCase();
-  const worstClass = worst === null ? '' : worst < -3 ? 'nfa-deficit' : 'nfa-surplus';
   const amb = caz.co_ambient;
   const ambHint = amb == null ? '' :
     +amb > 35 ? `<div class="unit" style="margin-top:2px;color:var(--bad)">&gt;35 ppm — STOP test</div>` :
@@ -12120,7 +12118,7 @@ function renderCAZPanel() {
         </div>
         <div class="row4" style="margin-top:4px">
           <div class="field"><label>Worst-case CAZ pressure</label>
-            <div class="badge-readonly ${worstClass}">${worst !== null ? worst.toFixed(1) + ' Pa' : 'No readings entered'}</div>
+            <div class="badge-readonly">${worst !== null ? worst.toFixed(1) + ' Pa' : 'No readings entered'}</div>
           </div>
           <div class="field"><label>Ambient CAZ CO (ppm)</label>
             <input type="number" inputmode="decimal" step="1" min="0" value="${amb != null ? amb : ''}" placeholder="ppm" onchange="state.caz.co_ambient=this.value===''?null:numGuard(this.value,this,0,CAZ_CO_LIMIT,0,true);renderAll()">${ambHint}
