@@ -12048,7 +12048,7 @@ function renderHealthSafety() {
 
 // ─── CAZ PRESSURE TESTS ─────────────────────────────────────────────────────
 function cazWorstCase() {
-  const p = state.caz.pressures.map(Number).filter(Number.isFinite);
+  const p = state.caz.pressures.filter(v => v !== null && v !== '').map(Number).filter(Number.isFinite);
   if (p.length === 0) return null;
   return Math.min(...p);
 }
