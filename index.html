@@ -176,7 +176,7 @@ body.view-summary .tb-inputs-only{display:none}
   table.res{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
   html,body{overflow-x:hidden;overflow-x:clip}
   *{max-width:100%}
-  input[type=number],input[type=text],select,textarea{font-size:16px;padding:10px 11px;min-height:44px}
+  input[type=number],input[type=text],input[type=tel],input[type=email],select,textarea{font-size:16px;padding:10px 11px;min-height:44px}
   label{font-size:12px}
   .results{padding:16px}
   .sec-body{padding:16px}
@@ -280,8 +280,8 @@ body.view-summary .tb-inputs-only{display:none}
 /* form elements */
 label{font-size:var(--label-font);color:var(--muted);display:block;margin-bottom:4px}
 label .qmark{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--border);color:var(--muted);font-size:9px;text-align:center;line-height:12px;margin-left:4px;cursor:help;font-weight:700}
-input[type=number],input[type=text],select,textarea{background:var(--input-bg);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:6px 9px;font-size:var(--field-font);width:100%;outline:none;transition:border-color .15s,box-shadow .15s,background-color .15s;font-family:inherit;min-height:var(--field-h)}
-input[type=number]:hover:not(:focus):not(:disabled),input[type=text]:hover:not(:focus):not(:disabled),select:hover:not(:focus):not(:disabled),textarea:hover:not(:focus):not(:disabled){border-color:rgba(61,255,139,.45);background:color-mix(in srgb,var(--input-bg) 92%,var(--accent) 8%)}
+input[type=number],input[type=text],input[type=tel],input[type=email],select,textarea{background:var(--input-bg);border:1px solid var(--border);border-radius:4px;color:var(--text);padding:6px 9px;font-size:var(--field-font);width:100%;outline:none;transition:border-color .15s,box-shadow .15s,background-color .15s;font-family:inherit;min-height:var(--field-h)}
+input[type=number]:hover:not(:focus):not(:disabled),input[type=text]:hover:not(:focus):not(:disabled),input[type=tel]:hover:not(:focus):not(:disabled),input[type=email]:hover:not(:focus):not(:disabled),select:hover:not(:focus):not(:disabled),textarea:hover:not(:focus):not(:disabled){border-color:rgba(61,255,139,.45);background:color-mix(in srgb,var(--input-bg) 92%,var(--accent) 8%)}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 /* visible keyboard focus ring (a11y) */
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,[tabindex]:focus-visible,.sec-hdr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -941,7 +941,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10000
    ═══════════════════════════════════════════════════════════════════════════ */
 @media (max-width:600px){
   /* survivor: generic control rule, identical selector list, later in source */
-  input[type=number],input[type=text],select,textarea{font-size:16px;padding:9px 10px;min-height:44px}
+  input[type=number],input[type=text],input[type=tel],input[type=email],select,textarea{font-size:16px;padding:9px 10px;min-height:44px}
   /* survivor: .asm-table/.win-table/.hvac-table td input|select at 11px.
      asm/win render as labeled cards on phones and have full column width. */
   .asm-table td input,.asm-table td select,
@@ -952,7 +952,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:10000
   .vent-table input[type="number"]{font-size:16px;padding:6px 5px;min-height:40px;min-width:0}
   /* survivors: .ashrae-fan-table td input|select at 11px */
   .ashrae-fan-table td input[type="number"],
-  .ashrae-fan-table td select{font-size:16px;padding:6px 5px;min-height:40px;min-width:0}
+  .ashrae-fan-table td select{font-size:16px;padding:6px 5px;min-height:44px;min-width:0}
   /* survivor: header .toolbar select at 11px (already fixed upstream, restated
      so this block is the one place phone control sizing is read) */
   header .toolbar select{font-size:16px;min-height:44px}
@@ -1539,6 +1539,59 @@ input:focus,select:focus,textarea:focus,#wizard-card .wiz-q input:focus,
 .restore-banner button{font-family:inherit;font-size:var(--btn-font-lg);font-weight:700;height:var(--field-h);min-width:120px;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;cursor:pointer;border-radius:4px;background:var(--input-bg);border:1px solid var(--border);color:var(--text)}
 .restore-banner .rb-restore{background:var(--input-bg);color:var(--accent);border-color:var(--accent);box-shadow:0 0 8px rgba(61,255,139,.2)}
 @media print{.restore-banner{display:none!important}}
+
+/* ═══ PHONE FIT ═════════════════════════════════════════════════════════════
+   Kept last: the phone blocks near the top of this sheet lose to later base
+   rules of equal specificity. Short numeric fields sit two-up through .pair,
+   .trio and .lead; long option text still gets a full row. */
+.ori-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-width:420px}
+.ori-btns button{background:var(--input-bg);border:1px solid var(--border);color:var(--muted2);border-radius:4px;
+  padding:6px 4px;font-size:var(--btn-font-md);font-family:inherit;cursor:pointer;min-height:var(--field-h)}
+.ori-btns button.on{background:rgba(61,255,139,.18);border-color:var(--accent);color:var(--accent);font-weight:700}
+.retro-grid{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:2px}
+.scope-btn{background:none;border:1px solid var(--border);border-radius:4px;color:var(--accent);font-family:inherit;
+  font-size:var(--btn-font-md);cursor:pointer;padding:2px 8px;min-width:44px;min-height:var(--icon-btn-min);flex-shrink:0;white-space:nowrap}
+.fan-chk{display:inline-flex;align-items:center;justify-content:center;margin:0}
+.meas-name-cell .meas-sel-lbl{display:inline;margin:0}
+@media (max-width:600px){
+  .sec-hdr,.survey-actions button,.summary-actions button{min-height:44px}
+  .menu-toggle{position:relative}
+  .menu-toggle::after{content:"";position:absolute;inset:-6px -3px}
+  .sec-hdr .step-tag{min-width:52px;box-sizing:border-box;text-align:center}
+  #wizard-card .wiz-q input:not([type=checkbox]),#wizard-card .wiz-q select{font-size:16px;min-height:44px}
+  .climate-unlock a{display:inline-flex;align-items:center;min-height:44px;font-size:11px}
+  .row2.pair,.row3.lead{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row3.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .row3.lead>:first-child{grid-column:1/-1}
+  .retro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+  .retro-grid>button{grid-column:1/-1;justify-self:start}
+  .asm-table td.cell-wide:nth-child(5){order:1}
+  .asm-table td.cell-del{order:2}
+  .unit,.struct-subhdr,.struct-card .struct-tag,.vent-item-meta,.vent-head,.vent-head .vent-qty-h,.vent-head .vent-item-nfa{font-size:11px}
+  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #rcard-gatestrip table.res th,#rcard-gatestrip table.res td{white-space:normal}
+  .measures-program-sel{font-size:16px;min-height:44px}
+  .ori-btns{max-width:none}
+  .meas-panel>.add-btn,.meas-panel>.meas-full{grid-column:1/-1}
+  .ori-btns button,.scope-btn{min-height:44px}
+  .ashrae-fan-table .fan-chk,.meas-name-cell .meas-sel-lbl{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+}
+@media (pointer:coarse){
+  /* the "?" text lives in a title a touch screen never shows, and a tap on one
+     inside a label toggles the checkbox; the .sr-only copy stays */
+  label .qmark,.struct-subhdr .qmark{display:none}
+  @container col (max-width:760px){
+    .vent-item{padding:1px 2px}
+    .prefill-btn{min-height:44px;margin-block:-10px}
+  }
+}
+@container col (max-width:760px){
+  .eq-hdr{flex-wrap:wrap}
+  .eq-hdr-txt{flex:1 1 0}
+  .eq-chips{flex-basis:100%;justify-content:flex-start;padding-left:18px}
+  .eq-title,.eq-sub{white-space:normal}
+  .caz-table td.caz-desc-opt{display:none}
+}
 </style>
 </head>
 <body class="view-inputs">
@@ -10374,14 +10427,14 @@ function setTown(town) {
 function renderBuilding() {
   const m = state.meta;
   const _audHint = m.auditor
-    ? `<div class="unit">Saved across sessions · <button style="background:none;border:none;color:var(--muted);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit" onclick="try{localStorage.removeItem(LS_AUD)}catch(e){};state.meta.auditor='';renderAll()">forget</button></div>`
+    ? `<div class="unit">Saved across sessions · <button style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit" onclick="try{localStorage.removeItem(LS_AUD)}catch(e){};state.meta.auditor='';renderAll()">forget</button></div>`
     : '';
   const _estBR = bedrooms622(state);
   const _sugOcc = Math.min(8, _estBR + 1);
   const _occMatch = (state.rates.occ || 3) === _sugOcc;
   const _occHint = _occMatch
     ? `<div style="font-size:10px;color:var(--muted);margin-top:3px">~${_estBR} BR estimated · occupants match</div>`
-    : `<div style="font-size:10px;color:var(--muted);margin-top:3px">~${_estBR} BR estimated · <button style="background:rgba(61,255,139,.12);border:1px solid var(--border);color:var(--accent);border-radius:3px;padding:1px 7px;font-size:10px;cursor:pointer;font-family:inherit" onclick="state.rates.occ=${_sugOcc};renderAll();recalc()">Prefill ${_sugOcc} ${_sugOcc===1?'person':'people'}</button></div>`;
+    : `<div style="font-size:10px;color:var(--muted);margin-top:3px">~${_estBR} BR estimated · <button style="background:rgba(61,255,139,.12);border:1px solid var(--border);color:var(--accent);border-radius:3px;padding:1px 7px;font-size:11px;cursor:pointer;font-family:inherit" onclick="state.rates.occ=${_sugOcc};renderAll();recalc()">Prefill ${_sugOcc} ${_sugOcc===1?'person':'people'}</button></div>`;
   const _addrHint = (()=>{
     if (!m.address || state.climate.station) return '';
     const parts = m.address.split(',').map(p=>p.replace(/\b(MA|Massachusetts)\b|\b0[12]\d{3}\b/g,'').trim()).filter(Boolean);
@@ -10391,7 +10444,7 @@ function renderBuilding() {
     if (!matched) return '';
     const town = tList.find(t=>t.town.toLowerCase()===matched.toLowerCase());
     if (!town) return '';
-    return `<div class="unit">Town from address: <strong>${town.town}</strong> · <button onclick="setTown('${town.town}')" style="background:rgba(61,255,139,.12);border:1px solid var(--border);color:var(--accent);border-radius:3px;padding:1px 7px;font-size:10px;cursor:pointer;font-family:inherit">Set climate location ↑</button></div>`;
+    return `<div class="unit">Town from address: <strong>${town.town}</strong> · <button onclick="setTown('${town.town}')" style="background:rgba(61,255,139,.12);border:1px solid var(--border);color:var(--accent);border-radius:3px;padding:1px 7px;font-size:11px;cursor:pointer;font-family:inherit">Set climate location ↑</button></div>`;
   })();
   return sec('Building Information', `
     <div class="row2">
@@ -10428,7 +10481,7 @@ function renderBuilding() {
         </select>
       </div>
       <div class="field"><label>Bedrooms ${tip('Drives the ASHRAE 62.2 ventilation requirement. Blank = estimated as rooms minus three.')}</label>
-        <input type="number" min="1" max="12" step="1" value="${m.bedrooms || ''}" placeholder="~${Math.max(1, (m.rooms_count || 6) - 3)} est." onchange="state.meta.bedrooms=this.value===''?null:numGuard(this.value,this,1,12,state.meta.bedrooms||3);renderAll();recalc()">
+        <input type="number" inputmode="numeric" min="1" max="12" step="1" value="${m.bedrooms || ''}" placeholder="~${Math.max(1, (m.rooms_count || 6) - 3)} est." onchange="state.meta.bedrooms=this.value===''?null:numGuard(this.value,this,1,12,state.meta.bedrooms||3);renderAll();recalc()">
       </div>
     </div>
     <div class="row2">
@@ -10472,16 +10525,15 @@ function renderBuilding() {
     <div class="struct-subhdr">Vintage profile (auto-fills assembly defaults)</div>
     <div class="row3">
       <div class="field"><label>Year-built bucket ${tip('Picks typical assemblies for that era of MA construction. Type the exact year above to auto-select the bucket.')}</label>
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
-          <input type="number" inputmode="decimal" value="${m.year_built||1970}" min="1800" max="2025" placeholder="Exact year" style="width:90px;flex-shrink:0" oninput="syncYearBuiltToBucket(+this.value,this)" onchange="syncYearBuiltToBucket(+this.value)">
-          <span style="font-size:10px;color:var(--muted)">→ auto-selects bucket</span>
-        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input type="number" inputmode="numeric" aria-label="Year built" value="${m.year_built||1970}" min="1800" max="2025" placeholder="Exact year" style="width:90px;flex-shrink:0" oninput="syncYearBuiltToBucket(+this.value,this)" onchange="syncYearBuiltToBucket(+this.value)">
         <!-- pre-1950 seeds 1940, not 1925: the bucket midpoint must sit ABOVE the
              1935 full-dimension-lumber cutoff, or every auditor who picks the bucket
              instead of typing a year silently inherits 4.0" framing they never claimed. -->
-        <select onchange="state.meta.vintage_bucket=this.value;state.meta.year_built=({['pre-1950']:1940,'1950-1974':1962,'1975-1979':1977,'1980-1999':1990,'2000-2009':2005,'2010-2017':2014,'2018-2022':2020,'2023+':2024})[this.value]||1970;renderAll()">
+        <select aria-label="Year-built bucket" style="flex:1;min-width:0;width:auto" onchange="state.meta.vintage_bucket=this.value;state.meta.year_built=({['pre-1950']:1940,'1950-1974':1962,'1975-1979':1977,'1980-1999':1990,'2000-2009':2005,'2010-2017':2014,'2018-2022':2020,'2023+':2024})[this.value]||1970;renderAll()">
           ${['pre-1950','1950-1974','1975-1979','1980-1999','2000-2009','2010-2017','2018-2022','2023+'].map(b=>`<option value="${b}" ${m.vintage_bucket===b?'selected':''}>${b}</option>`).join('')}
         </select>
+        </div>
       </div>
       <div class="field"><label>Insulation status ${tip('Original = as built. Partial = some retrofit (attic top-up, replacement windows). Full = walls/attic/windows all upgraded.')}</label>
         <select onchange="state.meta.insulation_status=this.value">
@@ -10493,9 +10545,9 @@ function renderBuilding() {
       </div>
     </div>
     <div class="field"><label>Which components have been retrofit? ${tip('Overrides the single status above, per component. Checked = upgraded, unchecked = as built. Leave all four alone to keep using the status select.')}</label>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:2px">
+      <div class="retro-grid">
         ${INS_KIND_LABEL.map(([k,l])=>`<label style="display:flex;align-items:center;gap:4px"><input type="checkbox" ${(m.ins_by_kind||{})[k]?'checked':''} onchange="state.meta.ins_by_kind=Object.assign({attic:false,walls:false,floor:false,windows:false},state.meta.ins_by_kind,{${k}:this.checked});renderAll()"> ${l}</label>`).join('')}
-        ${m.ins_by_kind?`<button style="background:none;border:none;color:var(--muted);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit" onclick="delete state.meta.ins_by_kind;renderAll()">use single status instead</button>`:''}
+        ${m.ins_by_kind?`<button style="background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit" onclick="delete state.meta.ins_by_kind;renderAll()">use single status instead</button>`:''}
       </div>
     </div>
 
@@ -10508,7 +10560,7 @@ function renderBuilding() {
       <label><input type="checkbox" ${m.has_multi_hvac?'checked':''} onchange="state.meta.has_multi_hvac=this.checked;renderAll();recalc()"> Multiple heating systems (furnace + woodstove, etc.)</label>
     </div>
 
-    <div class="field" style="margin-top:8px"><label style="display:flex;align-items:center;gap:6px">Notes<button onclick="draftNotes()" title="Generate a starter narrative from computed results — you can edit it freely after" style="background:none;border:1px solid var(--border);color:var(--muted);font-size:9px;padding:1px 7px;cursor:pointer;font-family:inherit;letter-spacing:.4px;line-height:1.6">Draft</button></label>
+    <div class="field" style="margin-top:8px"><label style="display:flex;align-items:center;gap:6px">Notes<button onclick="draftNotes()" title="Generate a starter narrative from computed results — you can edit it freely after" style="background:none;border:1px solid var(--border);color:var(--muted);font-size:11px;min-width:44px;padding:1px 7px;cursor:pointer;font-family:inherit;letter-spacing:.4px;line-height:1.6">Draft</button></label>
       <textarea rows="2" onchange="state.meta.notes=this.value">${m.notes||''}</textarea></div>
   `);
 }
@@ -10608,11 +10660,19 @@ function renderExteriorObservations() {
   `);
 }
 
+// Buttons fire no change event, so the draft save and the stale mark the
+// inputPanel listener gives a select are made here.
+function setHouseOrientation(d) {
+  state.meta.house_orientation = state.meta.house_orientation === d ? '' : d;
+  renderAll();
+  saveLocal();
+  const _rb = document.getElementById('recalcBtn');
+  if (_rb) _rb.classList.add('needs-recalc');
+}
 function renderHouseLayout() {
-  const dirs = ['','N','NE','E','SE','S','SW','W','NW'];
+  const dirs = ['N','NE','E','SE','S','SW','W','NW'];
   const cur = state.meta.house_orientation || '';
   // Wall-orientation map: standing at front door, looking out toward the street.
-  // Left/Right use the "from street" convention matching an on-site walk-around.
   const _oriMap = {
     N:  {back:'S',  left:'W',  right:'E'},
     NE: {back:'SW', left:'NW', right:'SE'},
@@ -10625,7 +10685,7 @@ function renderHouseLayout() {
   };
   // Solar rank: lower = more winter solar gain (south-facing wall is most valuable)
   const _solarRank = {S:1, SE:2, SW:2, E:3, W:3, NE:4, NW:4, N:5};
-  let orientHint = `<div style="margin-top:6px;font-size:10px;color:var(--muted)">Select an orientation to see wall compass directions — useful when labeling wall assemblies by solar exposure.</div>`;
+  let orientHint = '';
   if (cur && _oriMap[cur]) {
     const _om = _oriMap[cur];
     const walls = {Front:cur, Back:_om.back, Left:_om.left, Right:_om.right};
@@ -10633,14 +10693,13 @@ function renderHouseLayout() {
     const _solarNote = _solarRank[_best[1]] <= 2
       ? `<div style="margin-top:5px;font-size:10px;color:var(--good)">&#9728; <strong>${_best[0]} wall (${_best[1]})</strong> — best winter solar exposure; note for window SHGC strategy.</div>`
       : `<div style="margin-top:5px;font-size:10px;color:var(--muted)">No south-facing wall — limited passive solar potential; prioritize insulation over glazing upgrades.</div>`;
-    orientHint = `<div style="margin-top:8px;padding:8px 12px;border-left:2px solid var(--accent);background:rgba(61,255,139,.04)"><div style="font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--muted);margin-bottom:6px">WALL DIRECTIONS</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 20px;font-size:12px">${Object.entries(walls).map(([face, dir]) => `<div><span style="font-size:9px;color:var(--muted)">${face.toUpperCase()}:</span> <strong style="color:var(--accent2)">${dir}</strong></div>`).join('')}</div>${_solarNote}<div style="font-size:9px;color:var(--muted2);margin-top:4px">Left/Right: from street, looking at front facade. Use these labels when entering wall assemblies in Envelope (step 5).</div></div>`;
+    orientHint = `<div style="margin-top:8px;padding:8px 12px;border-left:2px solid var(--accent);background:rgba(61,255,139,.04)"><div style="font-size:9px;font-weight:700;letter-spacing:.8px;color:var(--muted);margin-bottom:6px">WALL DIRECTIONS, LOOKING OUT THE FRONT DOOR</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 20px;font-size:12px">${Object.entries(walls).map(([face, dir]) => `<div><span style="font-size:9px;color:var(--muted)">${face.toUpperCase()}:</span> <strong style="color:var(--accent2)">${dir}</strong></div>`).join('')}</div>${_solarNote}</div>`;
   }
   return sec('House Layout', `
-    <p style="font-size:11px;color:var(--muted);margin-bottom:8px">Orientation and layout details. Used for documentation; future iterations may auto-orient wall assemblies.</p>
-    <div class="field"><label>Front of house faces ${tip('Compass direction the front door / primary facade faces. Helps orient wall assemblies to cardinal directions for solar gain calculations.')}</label>
-      <select onchange="state.meta.house_orientation=this.value;renderAll()">
-        ${dirs.map(d => `<option value="${d}" ${cur===d?'selected':''}>${d||'— select —'}</option>`).join('')}
-      </select>
+    <div class="field"><label id="oriLbl">Front of house faces ${tip('Compass direction the front door / primary facade faces. Helps orient wall assemblies to cardinal directions for solar gain calculations.')}</label>
+      <div class="ori-btns" role="group" aria-labelledby="oriLbl">
+        ${dirs.map(d => `<button type="button" class="${cur===d?'on':''}" aria-pressed="${cur===d}" onclick="setHouseOrientation('${d}')">${d}</button>`).join('')}
+      </div>
     </div>
     ${orientHint}
   `);
@@ -10655,7 +10714,6 @@ function applyVintageDefaults() {
 function renderStructures() {
   const has_add = state.meta.has_additions;
   return sec('Structures &amp; Envelope', `
-    ${has_add ? '<p style="font-size:11px;color:var(--muted);margin-bottom:8px">Each structure (primary + additions) gets its own envelope. Whole-house loads are summed.</p>' : '<p style="font-size:11px;color:var(--muted);margin-bottom:8px">Single structure. Toggle "Has additions" in Building Info above to add more.</p>'}
     ${(has_add ? state.structures : state.structures.slice(0,1)).map(renderStructure).join('')}
     ${has_add ? `<button class="add-btn" onclick="addStructure()">+ Add structure (addition)</button>` : ''}
   `);
@@ -10674,7 +10732,7 @@ function renderStructure(st) {
     </div>
 
     <div class="struct-subhdr">Geometry (auto-derives volume + wall areas)</div>
-    <div class="row3">
+    <div class="row3 lead">
       <div class="field"><label>Footprint input ${tip('Rectangle works for a simple box. Use Measured area + perimeter for L-shapes, ells, bump-outs, garrison overhangs — anything a rectangle misrepresents.')}</label>
         <select onchange="setGeom('${st.id}','shape',this.value)">
           ${[['rect','Rectangle (length × width)'],['measured','Measured area + perimeter']].map(([v,l])=>`<option value="${v}" ${(g.shape||'rect')===v?'selected':''}>${l}</option>`).join('')}
@@ -10692,7 +10750,7 @@ function renderStructure(st) {
         <input type="number" inputmode="decimal" step="0.5" min="5" max="500" value="${g.width||30}" onchange="setGeom('${st.id}','width',numGuard(this.value,this,5,500,((findStruct('${st.id}')||{}).geometry||{}).width||30))"></div>
       `}
     </div>
-    <div class="row3">
+    <div class="row3 trio">
       <div class="field"><label>Stories</label>
         <select onchange="setGeom('${st.id}','stories',+this.value)">
           ${[1,1.5,2,2.5,3].map(n=>`<option value="${n}" ${(+g.stories||1)===n?'selected':''}>${n}</option>`).join('')}
@@ -10700,13 +10758,6 @@ function renderStructure(st) {
       </div>
       <div class="field"><label>Ceiling height (ft) ${tip('Finished floor to finished ceiling, per floor. Type any value — 7, 7.5, 8.25, whatever you measured. For a cathedral or tray ceiling use the volume-weighted average.')}</label>
         <input type="number" inputmode="decimal" step="0.25" min="5" max="30" value="${g.wall_height||8}" onchange="setGeom('${st.id}','wall_height',numGuard(this.value,this,5,30,${g.wall_height||8}))"></div>
-      <div class="field"><label>Foundation</label>
-        <select onchange="setGeom('${st.id}','basement',this.value)">
-          ${[['unconditioned','Unheated basement / crawl'],['conditioned','Conditioned basement'],['none','Slab on grade']].map(([v,l])=>`<option value="${v}" ${(g.basement||'unconditioned')===v?'selected':''}>${l}</option>`).join('')}
-        </select>
-      </div>
-    </div>
-    <div class="row3">
       <div class="field"><label>Roof pitch ${tip('Rise per 12 in. of run. Sets the roof-deck area over the attic floor in the attic buffer. NEAT assumes 4:12. A ceiling row set to Rafter bay has no attic and skips this.')}</label>
         <select onchange="setGeom('${st.id}','roof_pitch',+this.value)">
           ${ROOF_PITCH_OPTIONS.map(n=>`<option value="${n}" ${(+g.roof_pitch||ROOF_PITCH_DEFAULT)===n?'selected':''}>${n}:12</option>`).join('')}
@@ -10714,6 +10765,11 @@ function renderStructure(st) {
       </div>
     </div>
     <div class="row2">
+      <div class="field"><label>Foundation</label>
+        <select onchange="setGeom('${st.id}','basement',this.value)">
+          ${[['unconditioned','Unheated basement / crawl'],['conditioned','Conditioned basement'],['none','Slab on grade']].map(([v,l])=>`<option value="${v}" ${(g.basement||'unconditioned')===v?'selected':''}>${l}</option>`).join('')}
+        </select>
+      </div>
       <div class="field"><label>Street-facing wall ${tip('The measured length of the wall facing the street. Sets which orientations carry the long walls.')}</label>
         <select onchange="setGeom('${st.id}','long_axis',this.value)">
           ${(()=>{const _L=Math.round(derived.L),_S=Math.round(derived.W);const _v=g.long_axis||'';const _sel=([v,l])=>`<option value="${v}" ${_v===v?'selected':''}>${l}</option>`;const _front=[['','— select —'],['short',`${_S} ft (short side)`],['long',`${_L} ft (long side)`]];const _comp=[['ew','Long walls face N &amp; S'],['ns','Long walls face E &amp; W']];return `<optgroup label="Front wall measures">${_front.map(_sel).join('')}</optgroup><optgroup label="Set axis directly">${_comp.map(_sel).join('')}</optgroup>`;})()}
@@ -10721,15 +10777,15 @@ function renderStructure(st) {
       </div>
     </div>
     <button class="add-btn" style="margin-top:0;margin-bottom:6px" onclick="applyGeometry('${st.id}')">Apply geometry → areas</button>
-    <div class="unit" style="margin-bottom:8px">Derived: ${Math.round(derived.cond_floor_area)} ft² floor, ${Math.round(derived.cond_volume).toLocaleString()} ft³ volume, ${Math.round(derived.perimeter)} ft perimeter, ${Math.round(derived.long_wall_area)} ft² long-wall${effLongAxis(g)?` (${effLongAxis(g)==='ns'?'E/W':'N/S'})`:''}, ${Math.round(derived.short_wall_area)} ft² short-wall${effLongAxis(g)?` (${effLongAxis(g)==='ns'?'N/S':'E/W'})`:''}, ${Math.round(derived.roof_area)} ft² roof footprint.${effLongAxis(g)?'':` <span style="color:var(--bad)">Set the street-facing wall: wall area is split evenly across N/E/S/W until it is answered.</span>`}${(g.shape||'rect')==='measured' && (+g.perimeter||0) > 0 && (+g._footprint_input_measured||0) > 0 && (Math.pow((+g.perimeter)/4,2) < +g._footprint_input_measured) ? ` <span style="color:var(--bad)">Perimeter of ${Math.round(+g.perimeter)} ft is shorter than ${Math.round(+g._footprint_input_measured)} ft² can enclose (min ${Math.round(4*Math.sqrt(+g._footprint_input_measured))} ft) — check the tape.</span>` : ''}</div>
+    <div class="unit" style="margin-bottom:8px">Derived: ${Math.round(derived.cond_floor_area)} ft² floor, ${Math.round(derived.cond_volume).toLocaleString()} ft³ volume, ${Math.round(derived.perimeter)} ft perimeter, ${Math.round(derived.long_wall_area)} ft² long-wall${effLongAxis(g)?` (${effLongAxis(g)==='ns'?'E/W':'N/S'})`:''}, ${Math.round(derived.short_wall_area)} ft² short-wall${effLongAxis(g)?` (${effLongAxis(g)==='ns'?'N/S':'E/W'})`:''}, ${Math.round(derived.roof_area)} ft² roof footprint.${effLongAxis(g)?'':` <span style="color:var(--bad)">Set street-facing wall</span>`}${(g.shape||'rect')==='measured' && (+g.perimeter||0) > 0 && (+g._footprint_input_measured||0) > 0 && (Math.pow((+g.perimeter)/4,2) < +g._footprint_input_measured) ? ` <span style="color:var(--bad)">Perimeter of ${Math.round(+g.perimeter)} ft is shorter than ${Math.round(+g._footprint_input_measured)} ft² can enclose (min ${Math.round(4*Math.sqrt(+g._footprint_input_measured))} ft) — check the tape.</span>` : ''}</div>
 
-    <div class="row2">
+    <div class="row2 pair">
       <div class="field"><label>Conditioned ft² (auto / override)</label>
         <input type="number" inputmode="decimal" min="100" max="20000" value="${st.cond_floor_area}" onchange="setStruct('${st.id}','cond_floor_area',numGuard(this.value,this,100,20000,(findStruct('${st.id}')||{}).cond_floor_area||1500))"></div>
       <div class="field"><label>Conditioned volume ft³</label>
         <input type="number" inputmode="decimal" min="500" max="200000" value="${st.cond_volume}" onchange="setStruct('${st.id}','cond_volume',numGuard(this.value,this,500,200000,(findStruct('${st.id}')||{}).cond_volume||12000))"></div>
     </div>
-    ${(()=>{const _ca=+st.cond_floor_area||0,_wh=+(g.wall_height)||8,_cv=+st.cond_volume||0;if(!_ca||!_wh)return'';const _sv=Math.round(_ca*_wh);if(!_cv)return`<div class="unit" style="margin-top:2px">Volume from area × ceiling: <strong style="color:var(--accent)">${_sv.toLocaleString()} ft³</strong> (${Math.round(_ca).toLocaleString()} ft² × ${_wh} ft) — <button onclick="setStruct('${st.id}','cond_volume',${_sv});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill</button></div>`;const _diff=Math.abs(_cv-_sv)/_sv;if(_diff<=0.10)return`<div class="unit" style="margin-top:2px;color:var(--muted)">Volume consistent with area × ceiling height ✓</div>`;const _col=_diff<=0.25?'var(--warn)':'var(--bad)',_dir=_cv>_sv?'above':'below';return`<div class="unit" style="margin-top:2px" title="Expected: ${_ca.toLocaleString()} ft² × ${_wh} ft ceiling = ${_sv.toLocaleString()} ft³. The entered volume diverges — if you manually overrode conditioned area, sync the volume to match.">Volume vs. area × ceiling: <strong style="color:${_col}">${_cv.toLocaleString()} ft³</strong> is ${Math.round(_diff*100)}% ${_dir} expected ${_sv.toLocaleString()} ft³ — <button onclick="setStruct('${st.id}','cond_volume',${_sv});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">sync to ${_sv.toLocaleString()} ft³</button></div>`;})()}
+    ${(()=>{const _ca=+st.cond_floor_area||0,_wh=+(g.wall_height)||8,_cv=+st.cond_volume||0;if(!_ca||!_wh)return'';const _sv=Math.round(_ca*_wh);if(!_cv)return`<div class="unit" style="margin-top:2px">Volume from area × ceiling: <strong style="color:var(--accent)">${_sv.toLocaleString()} ft³</strong> (${Math.round(_ca).toLocaleString()} ft² × ${_wh} ft) — <button onclick="setStruct('${st.id}','cond_volume',${_sv});recalc()" class="prefill-btn">prefill</button></div>`;const _diff=Math.abs(_cv-_sv)/_sv;if(_diff<=0.10)return'';const _col=_diff<=0.25?'var(--warn)':'var(--bad)',_dir=_cv>_sv?'above':'below';return`<div class="unit" style="margin-top:2px" title="Expected: ${_ca.toLocaleString()} ft² × ${_wh} ft ceiling = ${_sv.toLocaleString()} ft³. The entered volume diverges — if you manually overrode conditioned area, sync the volume to match.">Volume vs. area × ceiling: <strong style="color:${_col}">${_cv.toLocaleString()} ft³</strong> is ${Math.round(_diff*100)}% ${_dir} expected ${_sv.toLocaleString()} ft³ — <button onclick="setStruct('${st.id}','cond_volume',${_sv});recalc()" class="prefill-btn">sync to ${_sv.toLocaleString()} ft³</button></div>`;})()}
 
     <div class="struct-subhdr">Air leakage</div>
     <div class="row2">
@@ -10756,7 +10812,7 @@ function renderStructure(st) {
     </div>
     ${(()=>{const cfm=+st.cfm50||0,area=+st.cond_floor_area||0,vol=+st.cond_volume||0;if(!cfm||!area)return'';const r=cfm/area,ach=vol>0?cfm*60/vol:null,col=r<0.20?'var(--good)':r<0.40?'var(--warn)':'var(--bad)',rat=r<0.10?'very tight':r<0.20?'tight':r<0.35?'average':r<0.50?'above-average leakage':'very leaky';return`<div class="unit" style="margin-top:2px">CFM50/ft² = <strong style="color:${col}">${r.toFixed(2)}</strong>${ach?` · ACH50 = <strong style="color:${col}">${ach.toFixed(1)}</strong>`:''} — ${rat}</div>`;})()}
 
-    ${(()=>{const cfm=+st.cfm50||0,vol=+st.cond_volume||0;if(!cfm||!vol)return'';const ach=cfm*60/vol;if(ach<=3)return'';const tgts=[{lbl:'7 ACH50',a:7,c:'var(--warn)'},{lbl:'5 ACH50',a:5,c:'var(--accent)'},{lbl:'3 ACH50 (measure target)',a:3,c:'var(--good)'}].filter(function(t){return t.a<ach;});if(!tgts.length)return'';const chips=tgts.map(function(t){const tc=Math.round(t.a*vol/60),d=Math.round(cfm-tc);return'<span><strong style="color:'+t.c+'">'+t.lbl+'</strong> = '+tc.toLocaleString()+' CFM50 (seal '+d.toLocaleString()+')</span>';}).join('<span style="color:var(--border)"> | </span>');return'<div class="unit" style="margin-top:3px;padding:3px 8px;background:rgba(61,255,139,.05);border-radius:4px;border-left:2px solid var(--accent);display:flex;flex-wrap:wrap;align-items:center;gap:4px"><span style="font-size:9px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;margin-right:2px">Seal to →</span>'+chips+'</div>';})()}
+    ${(()=>{const cfm=+st.cfm50||0,vol=+st.cond_volume||0;if(!cfm||!vol)return'';const ach=cfm*60/vol;if(ach<=3)return'';const tgts=[{lbl:'7 ACH50',a:7,c:'var(--warn)'},{lbl:'5 ACH50',a:5,c:'var(--accent)'},{lbl:'3 ACH50 (measure target)',a:3,c:'var(--good)'}].filter(function(t){return t.a<ach;});if(!tgts.length)return'';const chips=tgts.map(function(t){const tc=Math.round(t.a*vol/60),d=Math.round(cfm-tc);return'<span><strong style="color:'+t.c+'">'+t.lbl+'</strong> = '+tc.toLocaleString()+' CFM50 (seal '+d.toLocaleString()+')</span>';}).join('');return'<div class="unit" style="margin-top:3px;padding:3px 8px;background:rgba(61,255,139,.05);border-radius:4px;border-left:2px solid var(--accent);display:flex;flex-direction:column;align-items:flex-start;gap:4px"><span style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap">Seal to →</span>'+chips+'</div>';})()}
 
     <div class="struct-subhdr">Wall / Roof / Floor / Foundation Assemblies</div>
     ${(()=>{const _or=state.meta.house_orientation;if(!_or)return'';const _om={N:{back:'S',left:'W',right:'E'},NE:{back:'SW',left:'NW',right:'SE'},E:{back:'W',left:'N',right:'S'},SE:{back:'NW',left:'NE',right:'SW'},S:{back:'N',left:'E',right:'W'},SW:{back:'NE',left:'SE',right:'NW'},W:{back:'E',left:'S',right:'N'},NW:{back:'SE',left:'SW',right:'NE'}};const _m=_om[_or];if(!_m)return'';return`<div style="margin-bottom:5px;padding:4px 10px;border-left:2px solid var(--accent);background:rgba(61,255,139,.04);display:flex;flex-wrap:wrap;gap:0 14px;align-items:center" title="Wall compass directions from House Layout"><span style="font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-right:4px">Orient key:</span><span style="font-size:10px">Front=<strong style="color:var(--accent2)">${_or}</strong></span><span style="font-size:10px">Back=<strong style="color:var(--accent2)">${_m.back}</strong></span><span style="font-size:10px">Left=<strong style="color:var(--accent2)">${_m.left}</strong></span><span style="font-size:10px">Right=<strong style="color:var(--accent2)">${_m.right}</strong></span><span style="font-size:9px;color:var(--muted);margin-left:auto">from House Layout &rarr;</span></div>`})()}
@@ -10766,7 +10822,7 @@ function renderStructure(st) {
     </table></div>
     <button class="add-btn" title="Preset seeded from ${state.meta.vintage_bucket||'1950-1974'} / ${state.meta.insulation_status||'partial'}; area auto-fills from geometry" onclick="addAssembly('${st.id}')">+ Add assembly</button>
     ${st.assemblies.length===0?`<button class="add-btn seed-env-btn" title="Adds N/S/E/W walls + attic/roof + floor, pre-filled from ${state.meta.vintage_bucket||'1950-1974'} / ${state.meta.insulation_status||'partial'} vintage presets" onclick="seedTypicalEnvelope('${st.id}')">&#10753; Seed typical envelope (6 rows)</button>`:''}
-    ${(()=>{const _ew=st.assemblies.filter(a=>a.kind==='wall'||a.kind==='party').reduce((s,a)=>s+(+a.area||0),0);const _gw=Math.round(derived.walls.S+derived.walls.N+derived.walls.E+derived.walls.W);if(!_ew||!_gw)return'';const _r=_ew/_gw;const _col=_r>=0.80&&_r<=1.25?'var(--good)':_r>=0.60&&_r<=1.80?'var(--warn)':'var(--bad)';const _lbl=_r>=0.80&&_r<=1.25?'matches geometry ✓':_r<0.80?`${Math.round(_gw-_ew).toLocaleString()} ft² below geometry — check for missing wall assemblies`:_r<=1.80?`${Math.round(_ew-_gw).toLocaleString()} ft² above geometry — check for duplicate assemblies`:`${Math.round(_ew-_gw).toLocaleString()} ft² well above geometry — likely duplicate entries`;return`<div class="unit" style="margin-top:4px" title="Entered wall area vs. geometry-derived gross wall area">Gross wall area entered: <strong style="color:${_col}">${Math.round(_ew).toLocaleString()} ft²</strong> vs. geometry-derived <strong>${_gw.toLocaleString()} ft²</strong> (${Math.round(_r*100)}%) — ${_lbl}</div>`;})()}
+    ${(()=>{const _ew=st.assemblies.filter(a=>a.kind==='wall'||a.kind==='party').reduce((s,a)=>s+(+a.area||0),0);const _gw=Math.round(derived.walls.S+derived.walls.N+derived.walls.E+derived.walls.W);if(!_ew||!_gw)return'';const _r=_ew/_gw;if(_r>=0.80&&_r<=1.25)return'';const _col=_r>=0.60&&_r<=1.80?'var(--warn)':'var(--bad)';const _lbl=_r<0.80?`${Math.round(_gw-_ew).toLocaleString()} ft² below geometry — check for missing wall assemblies`:_r<=1.80?`${Math.round(_ew-_gw).toLocaleString()} ft² above geometry — check for duplicate assemblies`:`${Math.round(_ew-_gw).toLocaleString()} ft² well above geometry — likely duplicate entries`;return`<div class="unit" style="margin-top:4px" title="Entered wall area vs. geometry-derived gross wall area">Gross wall area entered: <strong style="color:${_col}">${Math.round(_ew).toLocaleString()} ft²</strong> vs. geometry-derived <strong>${_gw.toLocaleString()} ft²</strong> (${Math.round(_r*100)}%) — ${_lbl}</div>`;})()}
 
     ${(()=>{const _hasArea=st.assemblies.some(a=>(+a.area||0)>0);if(!_hasArea)return'';const _kinds=new Set(st.assemblies.map(a=>a.kind));const _hasWall=_kinds.has('wall')||_kinds.has('party');const _hasRoof=_kinds.has('roof')||_kinds.has('ceiling');const _hasFloor=_kinds.has('floor')||_kinds.has('rim');const _missing=[!_hasWall&&'walls',!_hasRoof&&'roof/ceiling',!_hasFloor&&'floor/rim'].filter(Boolean);if(!_missing.length)return'';const _col=_missing.length>=2?'var(--bad)':'var(--warn)';return`<div class="unit" style="margin-top:4px;border-left:3px solid ${_col};padding-left:6px" title="Missing components contribute zero to heat-loss and understate total load">&#9888; Missing envelope: <strong style="color:${_col}">${_missing.join(', ')}</strong> — heat loss will be understated until added</div>`;})()}
     <div class="struct-subhdr">Windows / Doors / Skylights</div>
@@ -10866,8 +10922,8 @@ function renderMeasPanel(stId, a, er) {
   return `<tr class="asm-meas-row"><td colspan="7" data-label="" class="cell-wide">
     <div class="meas-panel">
       ${layers.map(layerRow).join('')}
-      <button class="dup-btn" style="margin:4px 0" onclick="addMeasLayer('${stId}','${a.id}')" title="A second material stacked in the same cavity (e.g. vermiculite under a later fiberglass batt) — R adds in series">+ Add layer</button>
-      <div class="field"><label>${isCeil?'Joist':'Stud'} depth (in) ${tip('Framing the stack sits between: 2x8 joist = 7.25". Enter 0 if the insulation runs continuous over the framing (loose-fill buried joists).')}</label>
+      <button class="add-btn" style="margin:4px 0" onclick="addMeasLayer('${stId}','${a.id}')" title="A second material stacked in the same cavity (e.g. vermiculite under a later fiberglass batt) — R adds in series">+ Add layer</button>
+      <div class="field meas-full"><label>${isCeil?'Joist':'Stud'} depth (in) ${tip('Framing the stack sits between: 2x8 joist = 7.25". Enter 0 if the insulation runs continuous over the framing (loose-fill buried joists).')}</label>
         <input type="number" inputmode="decimal" step="0.25" min="0" value="${m.framing_depth!=null?m.framing_depth:0}" onchange="setMeas('${stId}','${a.id}','framing_depth',+this.value)"></div>
       <div class="meas-out">
         stack depth <strong style="color:var(--accent)">${totalDepth.toFixed(1)}"</strong> ·
@@ -11015,7 +11071,7 @@ function renderCombustionTestRow(eq) {
           <div class="field"><label>O\u2082 (%) ${tip('Oxygen concentration in flue gas.')}</label>
             <input type="number" inputmode="decimal" step="0.1" placeholder="%" value="${valOrBlank(ct.o2_pct)}" onchange="setCombustionTest('${eq.id}','o2_pct',this.value?+this.value:null)">${hints.o2||''}</div>
           <div class="field"><label>Draft (Pa) ${tip('Stack draft measured in the flue pipe. Negative values indicate proper updraft.')}</label>
-            <input type="number" inputmode="decimal" step="0.1" placeholder="Pa" value="${valOrBlank(ct.draft_pa)}" onchange="setCombustionTest('${eq.id}','draft_pa',this.value?+this.value:null)">${hints.dft||''}</div>
+            <input type="number" step="0.1" placeholder="Pa" value="${valOrBlank(ct.draft_pa)}" onchange="setCombustionTest('${eq.id}','draft_pa',this.value?+this.value:null)">${hints.dft||''}</div>
           <div class="field"><label>Combustion Eff. (%) ${tip('Steady-state combustion efficiency reading from analyzer.')}</label>
             <input type="number" inputmode="decimal" step="0.1" placeholder="%" value="${valOrBlank(ct.combustion_eff)}" onchange="setCombustionTest('${eq.id}','combustion_eff',this.value?+this.value:null)">${hints.cef||''}</div>
         </div>
@@ -11089,9 +11145,8 @@ function renderHVAC() {
       if (!_pri || !_pri.fuel) return '';
       const _hvacFuel = _fMap[_pri.fuel];
       if (!_hvacFuel) return '';
-      if (_hvacFuel === state.meta.fuel_source_primary)
-        return '<div class="unit" style="color:var(--good);margin-bottom:4px">Matches Building Info primary fuel ✓</div>';
-      return '<div class="unit" style="margin-bottom:4px">Building Info fuel: <strong>' + (_fLabel[state.meta.fuel_source_primary]||'not set') + '</strong> · <button onclick="state.meta.fuel_source_primary=\'' + _hvacFuel + '\';renderAll()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">sync Building Info from HVAC</button></div>';
+      if (_hvacFuel === state.meta.fuel_source_primary) return '';
+      return '<div class="unit" style="margin-bottom:4px">Building Info fuel: <strong>' + (_fLabel[state.meta.fuel_source_primary]||'not set') + '</strong> · <button onclick="state.meta.fuel_source_primary=\'' + _hvacFuel + '\';renderAll()" class="prefill-btn">sync Building Info from HVAC</button></div>';
     })()}
     <div style="overflow-x:auto"><table class="hvac-table">
       <thead><tr><th>Name</th><th>Type</th><th>Role</th><th>Fuel</th><th>Capacity (BTU/h)</th><th>Eff (AFUE/COP)</th><th></th></tr></thead>
@@ -11131,7 +11186,7 @@ function renderHVAC() {
         </tr>` + (_open ? renderCombustionTestRow(eq) : '');
       }).join('')}</tbody>
     </table></div>
-    ${has_multi ? `<button class="add-btn" onclick="addHvac('heating')">+ Add heating equipment</button>` : '<div class="unit">Toggle \'Multiple heating systems\' in Building Info to add more.</div>'}
+    ${has_multi ? `<button class="add-btn" onclick="addHvac('heating')">+ Add heating equipment</button>` : ''}
     ${(()=>{
       // AFUE/HSPF benchmark hints — color-coded vs federal minimum and ENERGY STAR.
       // Analogous to the DHW EF hints. Purely additive display; no formula changes.
@@ -11177,10 +11232,11 @@ function renderHVAC() {
         const r=_hR[eq.type]; if(!r||!(+eq.eff))return'';
         const eff=+eq.eff;
         const _fed=r.unit==='AFUE';
-        const col=eff>=r.estar?'var(--good)':eff>=r.min?'var(--warn)':'var(--bad)';
-        const lbl=eff>=r.estar?(_fed?'ENERGY STAR ✓':'high end of class'):eff>=r.min?'within class range':(_fed?'below current federal minimum for new units':'below typical for class');
+        const nm=eq.name||eq.type.replace(/_/g,' ');
         const minD=r.disp(r.min), esD=r.disp(r.estar);
-        return`<div class="unit" style="margin-top:3px"><strong>${eq.name||eq.type.replace(/_/g,' ')}</strong> ${r.unit}: <strong style="color:${col}">${r.disp(eff)}</strong> &middot; ${_fed?'fed.&nbsp;min':'class&nbsp;low'}&nbsp;${minD} &middot; ${_fed?'ESTAR':'class&nbsp;high'}&nbsp;&ge;${esD} &middot; <span style="color:${col}">${lbl}</span>${eff<r.min?` &middot; <button onclick="setHvac('heating','${eq.id}','eff',${r.def});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill&nbsp;${r.disp(r.def)}</button>`:''}</div>`;
+        const ref=`<div class="note note-method">${nm} ${r.unit}: ${_fed?'federal minimum for new units':'low end of class'} ${minD}, ${_fed?'ENERGY STAR':'high end of class'} &ge;${esD}.</div>`;
+        if(eff>=r.min) return ref;
+        return`<div class="unit" style="margin-top:3px"><strong>${nm}</strong> ${r.unit} <strong style="color:var(--bad)">${r.disp(eff)}</strong>, below ${_fed?'min for new units':'typical'}${eff===r.def?'':` <button onclick="setHvac('heating','${eq.id}','eff',${r.def});recalc()" class="prefill-btn">prefill&nbsp;${r.disp(r.def)}</button>`}</div>${ref}`;
       }).join('');
     })()}
 
@@ -11207,8 +11263,8 @@ function renderHVAC() {
       </tr>`;}).join('')}</tbody>
     </table></div>
     <button class="add-btn" onclick="addHvac('cooling')">+ Add cooling equipment</button>
-    ${(()=>{const _cR={central_ac:{min:13.4,estar:15.2,def:16.0},heat_pump_ducted:{min:14.3,estar:15.2,def:16.0},heat_pump_ductless:{min:14.3,estar:16.0,def:18.0},window_ac:{min:10.6,estar:11.9,def:12.0},ptac:{min:9.5,estar:11.0,def:10.0},pthp:{min:9.8,estar:11.9,def:11.0},gshp:{min:17.0,estar:20.0,def:20.0},wshp:{min:14.0,estar:17.0,def:17.0},portable_ac:{min:6.5,estar:9.0,def:8.0}};return coolList.map(eq=>{const r=_cR[eq.type];if(!r||!(+eq.seer2))return'';const s=+eq.seer2;const col=s>=r.estar?'var(--good)':s>=r.min?'var(--warn)':'var(--bad)';const lbl=s>=r.estar?'ENERGY STAR ✓':s>=r.min?'above minimum':'below current federal minimum for new units';return`<div class="unit" style="margin-top:3px"><strong>${eq.name||eq.type.replace(/_/g,' ')}</strong> SEER2: <strong style="color:${col}">${s.toFixed(1)}</strong> &middot; fed.&nbsp;min&nbsp;${r.min} &middot; ESTAR&nbsp;&ge;${r.estar} &middot; <span style="color:${col}">${lbl}</span>${s<r.min?` &middot; <button onclick="setHvac('cooling','${eq.id}','seer2',${r.def});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">prefill&nbsp;${r.def}</button>`:''}</div>`;}).join('');})()}
-    ` : '<div class="unit">No cooling system. Toggle "Has air-conditioning" in Building Info to add.</div>'}
+    ${(()=>{const _cR={central_ac:{min:13.4,estar:15.2,def:16.0},heat_pump_ducted:{min:14.3,estar:15.2,def:16.0},heat_pump_ductless:{min:14.3,estar:16.0,def:18.0},window_ac:{min:10.6,estar:11.9,def:12.0},ptac:{min:9.5,estar:11.0,def:10.0},pthp:{min:9.8,estar:11.9,def:11.0},gshp:{min:17.0,estar:20.0,def:20.0},wshp:{min:14.0,estar:17.0,def:17.0},portable_ac:{min:6.5,estar:9.0,def:8.0}};return coolList.map(eq=>{const r=_cR[eq.type];if(!r||!(+eq.seer2))return'';const s=+eq.seer2,nm=eq.name||eq.type.replace(/_/g,' ');const ref=`<div class="note note-method">${nm} SEER2: federal minimum for new units ${r.min}, ENERGY STAR &ge;${r.estar}.</div>`;if(s>=r.min)return ref;return`<div class="unit" style="margin-top:3px"><strong>${nm}</strong> SEER2 <strong style="color:var(--bad)">${s.toFixed(1)}</strong>, below min for new units <button onclick="setHvac('cooling','${eq.id}','seer2',${r.def});recalc()" class="prefill-btn">prefill&nbsp;${r.def}</button></div>${ref}`;}).join('');})()}
+    ` : ''}
 
     <div class="struct-subhdr">Domestic Hot Water (DHW)</div>
     <div style="overflow-x:auto"><table class="hvac-table">
@@ -11236,8 +11292,8 @@ function renderHVAC() {
         </tr>`;
       }).join('')}</tbody>
     </table></div>
-    ${dhwTankEqs.length ? `<div class="unit" style="margin-top:4px">ENERGY STAR size for ${dhwOcc} ${dhwOcc===1?'person':'people'}: <strong style="color:${dhwSzCol}">${dhwMinGal}&ndash;${dhwMaxGal}&nbsp;gal</strong> &middot; current&nbsp;${dhwTotalGal}&nbsp;gal&nbsp;=&nbsp;<span style="color:${dhwSzCol}">${dhwSzLbl}</span>${dhwFillId && !dhwSzInRange ? ` &middot; <button onclick="setHvac('dhw','${dhwFillId}','capacity_gal',${dhwMidGal});renderAll()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline">prefill&nbsp;${dhwMidGal}&nbsp;gal</button>` : ''}</div>` : ''}
-    ${(()=>{const _efR={tank_gas:{lo:0.55,hi:0.70,unit:'UEF',def:0.62},tank_gas_cond:{lo:0.75,hi:0.96,unit:'UEF',def:0.80},tankless_gas:{lo:0.82,hi:0.95,unit:'EF',def:0.85},tank_propane:{lo:0.55,hi:0.70,unit:'UEF',def:0.60},tank_oil:{lo:0.48,hi:0.68,unit:'EF',def:0.55},tank_elec:{lo:0.87,hi:0.95,unit:'EF',def:0.92},tankless_elec:{lo:0.94,hi:0.99,unit:'UEF',def:0.98},hpwh:{lo:2.50,hi:4.00,unit:'UEF',def:3.50},indirect:{lo:0.65,hi:0.80,unit:'EF',def:0.72},tankless_coil:{lo:0.35,hi:0.55,unit:'EF',def:0.45},combi:{lo:0.80,hi:0.95,unit:'UEF',def:0.87},solar:{lo:1.20,hi:2.00,unit:'EF',def:1.50}};return h.dhw.map(eq=>{const r=_efR[eq.type];if(!r||!(+eq.ef))return'';const ef=+eq.ef;const inRange=ef>=r.lo&&ef<=r.hi;const col=inRange?'var(--good)':ef>r.hi?'var(--warn)':'var(--bad)';const lbl=inRange?'plausible':ef>r.hi?'above typical &mdash; verify sticker':'below typical &mdash; very old unit?';return`<div class="unit" style="margin-top:3px"><strong>${eq.name||eq.type.replace(/_/g,' ')}</strong> ${r.unit}: <strong style="color:${col}">${ef.toFixed(2)}</strong> &middot; typical&nbsp;${r.lo}&ndash;${r.hi} &middot; <span style="color:${col}">${lbl}</span>${!inRange?` &middot; <button onclick="setHvac('dhw','${eq.id}','ef',${r.def});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline">prefill&nbsp;${r.def}</button>`:''}</div>`;}).join('');})()}
+    ${dhwTankEqs.length ? `${dhwSzInRange ? '' : `<div class="unit" style="margin-top:4px">Tank <strong style="color:${dhwSzCol}">${dhwTotalGal}&nbsp;gal</strong>, ${dhwSzLbl} for ${dhwOcc} ${dhwOcc===1?'person':'people'}${dhwFillId ? ` <button onclick="setHvac('dhw','${dhwFillId}','capacity_gal',${dhwMidGal});renderAll()" class="prefill-btn">prefill&nbsp;${dhwMidGal}&nbsp;gal</button>` : ''}</div>`}<div class="note note-method">ENERGY STAR tank size for ${dhwOcc} ${dhwOcc===1?'person':'people'}: ${dhwMinGal}&ndash;${dhwMaxGal} gal.</div>` : ''}
+    ${(()=>{const _efR={tank_gas:{lo:0.55,hi:0.70,unit:'UEF',def:0.62},tank_gas_cond:{lo:0.75,hi:0.96,unit:'UEF',def:0.80},tankless_gas:{lo:0.82,hi:0.95,unit:'EF',def:0.85},tank_propane:{lo:0.55,hi:0.70,unit:'UEF',def:0.60},tank_oil:{lo:0.48,hi:0.68,unit:'EF',def:0.55},tank_elec:{lo:0.87,hi:0.95,unit:'EF',def:0.92},tankless_elec:{lo:0.94,hi:0.99,unit:'UEF',def:0.98},hpwh:{lo:2.50,hi:4.00,unit:'UEF',def:3.50},indirect:{lo:0.65,hi:0.80,unit:'EF',def:0.72},tankless_coil:{lo:0.35,hi:0.55,unit:'EF',def:0.45},combi:{lo:0.80,hi:0.95,unit:'UEF',def:0.87},solar:{lo:1.20,hi:2.00,unit:'EF',def:1.50}};return h.dhw.map(eq=>{const r=_efR[eq.type];if(!r||!(+eq.ef))return'';const ef=+eq.ef,nm=eq.name||eq.type.replace(/_/g,' ');const ref=`<div class="note note-method">${nm} ${r.unit}: typical ${r.lo}&ndash;${r.hi}.</div>`;if(ef>=r.lo&&ef<=r.hi)return ref;const hi=ef>r.hi;return`<div class="unit" style="margin-top:3px"><strong>${nm}</strong> ${r.unit} <strong style="color:${hi?'var(--warn)':'var(--bad)'}">${ef.toFixed(2)}</strong>, ${hi?'above typical, verify sticker':'below typical'} <button onclick="setHvac('dhw','${eq.id}','ef',${r.def});recalc()" class="prefill-btn">prefill&nbsp;${r.def}</button></div>${ref}`;}).join('');})()}
     ${(()=>{
       if (all_e) return '';
       const _pH = h.heating.find(function(eq){return eq.role==='primary';}) || h.heating[0];
@@ -11247,11 +11303,11 @@ function renderHVAC() {
       const _mm = h.dhw.filter(function(eq){return eq.fuel && eq.fuel !== _pf;});
       if (!_mm.length) return '';
       const _dhwFuels = _mm.map(function(eq){return eq.fuel;}).filter(function(f,i,a){return a.indexOf(f)===i;}).join(', ');
-      return '<div class="unit" style="margin-top:5px;padding:3px 8px;border-left:2px solid var(--warn);background:rgba(255,176,0,.04)" title="Most MA homes burn the same fuel for heating and hot water. If intentional (e.g. solar DHW with electric backup) dismiss this note.">DHW fuel (<strong>' + _dhwFuels + '</strong>) ≠ primary heat fuel (<strong>' + _pf + '</strong>) — intentional or <button onclick="state.hvac.dhw.forEach(function(eq){eq.fuel=\'' + _pf + '\'});recalc()" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">sync all DHW to ' + _pf + '</button></div>';
+      return '<div class="unit" style="margin-top:5px;padding:3px 8px;border-left:2px solid var(--warn);background:rgba(255,176,0,.04)" title="Most MA homes burn the same fuel for heating and hot water. If intentional (e.g. solar DHW with electric backup) dismiss this note.">DHW fuel (<strong>' + _dhwFuels + '</strong>) ≠ primary heat fuel (<strong>' + _pf + '</strong>) — intentional or <button onclick="state.hvac.dhw.forEach(function(eq){eq.fuel=\'' + _pf + '\'});recalc()" class="prefill-btn">sync all DHW to ' + _pf + '</button></div>';
     })()}
 
     <div class="struct-subhdr">Ventilation</div>
-    <div class="row3">
+    <div class="row3 lead">
       <div class="field"><label>Type</label>
         <select onchange="state.hvac.ventilation.type=this.value;recalc()">
           ${[['none','None'],['exhaust_only','Exhaust only'],['supply_only','Supply only'],['balanced','Balanced (no recovery)'],['hrv','HRV'],['erv','ERV']].map(([v,l])=>`<option value="${v}" ${h.ventilation.type===v?'selected':''}>${l}</option>`).join('')}
@@ -11273,13 +11329,13 @@ function renderHVAC() {
           ${_opts.map(([v,l])=>`<option value="${v}" ${h.distribution.type===v?'selected':''}>${l}</option>`).join('')}
         </select>
       </div>`;
-      const _chk = `<div class="field"><label>Ductwork</label>
-        <label class="chk-inline"><input type="checkbox" ${_dd?'checked':''} onchange="setHasDucts(this.checked)"> Present</label>
+      const _chk = `<div class="field">
+        <label class="chk-inline"><input type="checkbox" ${_dd?'checked':''} onchange="setHasDucts(this.checked)"> Ductwork present</label>
       </div>`;
       if (!_dd) return `<div class="row2">${_chk}${_sel}</div>`;
       const _lm = {conditioned:0.98,partial_unconditioned:0.88,attic_or_crawl:0.78,attic_or_crawl_leaky:0.70};
       const _mult = (1/(_lm[h.distribution.location]||0.88)).toFixed(2);
-      const _loc = `<div class="field"><label>Duct location ${tip(`At this location: x${_mult} fuel multiplier on heating and cooling.`)} <button onclick="state.hvac.distribution.location='conditioned';recalc()" title="Set duct location to Fully conditioned" style="background:none;border:none;color:var(--accent);font-size:10px;line-height:1;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">set conditioned</button></label>
+      const _loc = `<div class="field"><label>Duct location ${tip(`At this location: x${_mult} fuel multiplier on heating and cooling.`)} <button onclick="state.hvac.distribution.location='conditioned';recalc()" title="Set duct location to Fully conditioned" class="prefill-btn">set conditioned</button></label>
         <select onchange="state.hvac.distribution.location=this.value;recalc()">
           ${[['conditioned','Fully conditioned (~98%)'],['partial_unconditioned','Partial unconditioned (~88%)'],['attic_or_crawl','Attic/crawl leaky (~78%)'],['attic_or_crawl_leaky','Attic/crawl very leaky (~70%)']].map(([v,l])=>`<option value="${v}" ${h.distribution.location===v?'selected':''}>${l}</option>`).join('')}
         </select>
@@ -11513,10 +11569,11 @@ function renderAtticVentilation() {
   const _ventRest = ATTIC_VENT_TABLE.filter(v => !((av[v.id] || 0) > 0));
   // nothing entered yet = the catalog IS the content, so it cannot be collapsed shut
   const _catOpen = _ventCatalogOpen || _ventUsed.length === 0;
-  const rows = _ventUsed.map(_ventRow).join('')
+  // open catalog keeps table order, so typing a quantity never moves the row
+  const rows = (_catOpen ? '' : _ventUsed.map(_ventRow).join(''))
     + (_ventRest.length ? `<button type="button" class="vent-more${_catOpen ? ' open' : ''}" aria-expanded="${_catOpen ? 'true' : 'false'}"
-        onclick="_ventCatalogOpen=${_catOpen ? 'false' : 'true'};renderAll()">${_catOpen ? '&#9662; Hide vent catalog' : '&#9656; Add from vent catalog'} (${_ventRest.length} types)</button>` : '')
-    + (_catOpen ? `<div class="vent-catalog">${_ventRest.map(_ventRow).join('')}</div>` : '');
+        onclick="_ventCatalogOpen=${_catOpen ? 'false' : 'true'};renderAll()">${_catOpen ? '&#9662; Hide vent catalog' : '&#9656; Add from vent catalog'} (${_catOpen ? ATTIC_VENT_TABLE.length : _ventRest.length} types)</button>` : '')
+    + (_catOpen ? `<div class="vent-catalog">${ATTIC_VENT_TABLE.map(_ventRow).join('')}</div>` : '');
 
   const deficit = requiredNfa - totalNfa;
   const statusCls = deficit <= 0 ? 'nfa-ok' : 'nfa-deficit';
@@ -11526,7 +11583,7 @@ function renderAtticVentilation() {
   const nfaPct = requiredNfa > 0 ? Math.min(100, totalNfa / requiredNfa * 100) : 0;
   const nfaBarColor = deficit <= 0 ? 'var(--good)' : deficit / requiredNfa < 0.25 ? 'var(--warn)' : 'var(--bad)';
   const nfaMeter = requiredNfa > 0
-    ? `<div style="margin-top:7px"><div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden" role="progressbar" aria-valuenow="${Math.round(nfaPct)}" aria-valuemax="100" aria-label="NFA ${Math.round(nfaPct)}% of required"><div style="height:100%;width:${nfaPct}%;background:${nfaBarColor};border-radius:3px;transition:width .35s ease"></div></div><div class="unit" style="margin-top:3px">${totalNfa.toFixed(2)} sq ft provided &middot; ${requiredNfa.toFixed(2)} sq ft required &middot; ${Math.round(nfaPct)}% of target</div></div>`
+    ? `<div style="margin-top:7px"><div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden" role="progressbar" aria-valuenow="${Math.round(nfaPct)}" aria-valuemax="100" aria-label="NFA ${Math.round(nfaPct)}% of required"><div style="height:100%;width:${nfaPct}%;background:${nfaBarColor};border-radius:3px;transition:width .35s ease"></div></div></div>`
     : '';
   // Vents the auditor is SCOPING, held apart from the as-found inventory above:
   // adding proposed work to the existing-conditions table would report ventilation
@@ -11550,7 +11607,7 @@ function renderAtticVentilation() {
     const chips = target > 0 ? [...ATTIC_VENT_TABLE].sort((a, b) => b.nfa - a.nfa).slice(0, 3).map(v => {
       const needed = Math.ceil(target * 144 / v.nfa);
       const addedNfa = (needed * v.nfa / 144).toFixed(2);
-      return `<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 10px 2px 0;white-space:nowrap"><strong style="color:var(--text)">${needed}×</strong><span style="color:var(--muted2)">${v.type} (${v.size}) = +${addedNfa} sq ft</span><button onclick="addVentScope('${v.id}', ${needed})" style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit">+ scope</button></span>`;
+      return `<span style="display:inline-flex;align-items:center;gap:4px;margin:2px 10px 2px 0;max-width:100%"><strong style="color:var(--text)">${needed}×</strong><span style="color:var(--muted2)">${v.type} (${v.size}) = +${addedNfa} sq ft</span><button class="scope-btn" onclick="addVentScope('${v.id}', ${needed})">+ scope</button></span>`;
     }).join('') : '';
     const scopeStatus = scopeNfa > 0
       ? `<div class="nfa-status ${remaining > 0 ? 'nfa-deficit' : 'nfa-ok'}" style="margin-top:6px">${remaining > 0
@@ -11564,11 +11621,11 @@ function renderAtticVentilation() {
   }
 
   return sec('Attic Ventilation (NFA)', `
-    <div class="row2" style="margin-bottom:10px">
+    <div class="row2 pair" style="margin-bottom:10px">
       <div class="field"><label>Total attic area (ft&sup2;) ${tip('Auto-derived from roof assembly areas in Envelope. Clear the override to re-derive.')}</label>
         <input type="number" inputmode="decimal" value="${atticSqFt}"
           onchange="state.attic_ventilation._attic_sqft_override=+this.value||0;renderAll()">
-        ${derived ? '<span class="unit">auto-derived from roof assemblies</span>' : '<span class="unit" style="cursor:pointer;text-decoration:underline" onclick="delete state.attic_ventilation._attic_sqft_override;renderAll()">clear override</span>'}
+        ${derived ? '' : '<span class="unit" style="cursor:pointer;text-decoration:underline" onclick="delete state.attic_ventilation._attic_sqft_override;renderAll()">clear override</span>'}
       </div>
       <div class="field"><label>Required NFA (sq ft)</label>
         <div class="badge-readonly">${requiredNfa.toFixed(2)} sq ft</div>
@@ -11641,11 +11698,11 @@ function renderASHRAE622() {
     return `<tr>
       <td class="ashrae-fan-label">${f.label}</td>
       <td><input type="number" inputmode="decimal" min="0" value="${cfm}" placeholder="CFM" style="width:70px" onchange="setASHRAEFan(${f.idx},'cfm_measured',this.value)"></td>
-      <td style="text-align:center"><input type="checkbox" ${repl} onchange="setASHRAEFan(${f.idx},'replace',this.checked)"></td>
-      <td><select onchange="setASHRAEFan(${f.idx},'venting_upgrade',this.value)" style="min-width:110px">
-        ${ASHRAE_VENTING_UPGRADES.map(v => `<option value="${v}" ${vu===v?'selected':''}>${v || '-- select --'}</option>`).join('')}
+      <td style="text-align:center"><label class="fan-chk"><input type="checkbox" ${repl} aria-label="Replace, ${f.label}" onchange="setASHRAEFan(${f.idx},'replace',this.checked)"></label></td>
+      <td><select aria-label="Venting upgrade, ${f.label}" onchange="setASHRAEFan(${f.idx},'venting_upgrade',this.value)" style="min-width:110px">
+        ${ASHRAE_VENTING_UPGRADES.map(v => `<option value="${v}" ${vu===v?'selected':''}>${v || '--'}</option>`).join('')}
       </select></td>
-      <td style="text-align:center"><input type="checkbox" ${hw} onchange="setASHRAEFan(${f.idx},'has_window',this.checked)"></td>
+      <td style="text-align:center"><label class="fan-chk"><input type="checkbox" ${hw} aria-label="Has window, ${f.label}" onchange="setASHRAEFan(${f.idx},'has_window',this.checked)"></label></td>
     </tr>`;
   }).join('');
 
@@ -11670,14 +11727,13 @@ function renderASHRAE622() {
       _redHint = `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid ${_dc};background:rgba(0,0,0,.2);border-radius:0 4px 4px 0;font-size:11px;display:flex;flex-direction:column;gap:3px">` +
         `<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:baseline">` +
         `<span>Required (REDCALC post-QCI): <strong>${_act} CFM</strong></span>` +
-        `<span style="color:var(--muted)">|</span>` +
-        `<span>Installed (HVAC §10): <strong>${_ventCfm} CFM</strong></span>` +
+        `<span>Installed: <strong>${_ventCfm} CFM</strong></span>` +
         `</div>` +
         `<span style="color:${_dc};font-weight:600">${_dl}</span>` +
         (_est !== null ? `<span style="color:var(--muted);font-size:10px">Pre-work estimate: ${_est} CFM → Post-QCI actual: ${_act} CFM (${_act - _est >= 0 ? '+' : ''}${_act - _est} CFM change after air sealing)</span>` : '') +
         `</div>`;
     } else {
-      _redHint = `<div class="unit" style="margin-top:6px">Post-QCI REDCALC: <strong>${_act} CFM required</strong>. Enter mechanical vent CFM in HVAC §10 to verify compliance.` +
+      _redHint = `<div class="unit" style="margin-top:6px">Post-QCI REDCALC: <strong>${_act} CFM required</strong>. Enter mechanical vent CFM in HVAC Equipment to verify compliance.` +
         (_est !== null ? ` Pre-work estimate was ${_est} CFM.` : '') + `</div>`;
     }
   }
@@ -11701,14 +11757,13 @@ function renderASHRAE622() {
     _qtotHtml = `<div style="margin-top:4px;padding:8px 10px;border-left:3px solid var(--accent);background:rgba(0,0,0,.2);border-radius:0 4px 4px 0;font-size:11px;display:flex;flex-direction:column;gap:3px">
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:baseline">
         <span>Qtot required: <strong>${_qtot.toFixed(0)} CFM</strong></span>
-        <span style="color:var(--muted)">|</span>
-        <span>Installed fan flow (HVAC &sect;10): <strong style="color:${_fc}">${_ventCfm > 0 ? _ventCfm + ' CFM' : 'not entered'}</strong></span>
+        <span>Installed: <strong style="color:${_fc}">${_ventCfm > 0 ? _ventCfm + ' CFM' : 'not entered'}</strong></span>
       </div>
       <div class="note note-method" style="font-size:10px">0.03 &times; ${_afloor} ft&sup2; + 7.5 &times; (${_nbr} BR + 1) &mdash; ASHRAE 62.2-2016 Eq 4.1a &sect;4.1.1. Afloor is conditioned floor area over all structures; bedrooms from Building Info (estimated as rooms minus three when blank).</div>
       ${_ventCfm > 0 ? `<span style="color:${_fc};font-weight:600">${_fanDelta >= 0 ? '+' + _fanDelta.toFixed(0) + ' CFM surplus against Qtot' : _fanDelta.toFixed(0) + ' CFM short of Qtot'}</span>` : ''}
       ${_tested
-        ? `<span style="color:var(--muted);font-size:10px">Blower door on file at ${(+_st622.cfm50).toLocaleString()} CFM50. Infiltration credit available; compute ELA in REDCALC, enter result below.</span><div class="note note-method" style="font-size:10px">&sect;4.1.2 conditions the credit on a measured blower door test; credit runs off effective leakage area (Eq 4.2).</div>`
-        : `<span style="color:var(--accent2);font-size:10px">Leakage is estimated, so no infiltration credit is shown.</span><div class="note note-method" style="font-size:10px">&sect;4.1.2 conditions the credit on a measured blower door test.</div>`}
+        ? `<div class="note note-method" style="font-size:10px">&sect;4.1.2 conditions the credit on a measured blower door test; credit runs off effective leakage area (Eq 4.2).</div>`
+        : `<div class="note note-method" style="font-size:10px">&sect;4.1.2 conditions the credit on a measured blower door test.</div>`}
     </div>`;
   }
 
@@ -11724,10 +11779,10 @@ function renderASHRAE622() {
       <table class="ashrae-fan-table">
         <thead><tr>
           <th>Location</th>
-          <th>Current CFM</th>
+          <th>CFM</th>
           <th>Replace</th>
-          <th>Venting upgrade</th>
-          <th>Has window</th>
+          <th>Upgrade</th>
+          <th>Window</th>
         </tr></thead>
         <tbody>${fanRows}</tbody>
       </table>
@@ -11744,7 +11799,7 @@ function renderASHRAE622() {
       if (!_tot && !_req) return '';
       const _replHtml = _repl ? `<div style="color:var(--warn);font-size:10px;margin-top:4px">&#9651; ${_repl} fan${_repl>1?'s':''} marked for replacement — post-upgrade CFM will change</div>` : '';
       if (!_tot) {
-        return `<div class="unit" style="margin-top:6px">ASHRAE 62.2 req: <strong>${_req} CFM</strong>${_replHtml?'<br>'+_replHtml:''}</div>`;
+        return _replHtml;
       }
       const _delta = _tot - _req;
       const _col = !_req ? 'var(--accent)' : _delta>=0 ? 'var(--good)' : _delta >= -_req*0.2 ? 'var(--warn)' : 'var(--bad)';
@@ -11752,17 +11807,17 @@ function renderASHRAE622() {
       return `<div style="margin-top:8px;padding:7px 10px;border-left:3px solid ${_col};background:rgba(0,0,0,.18);border-radius:0 4px 4px 0;font-size:11px">
         <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:baseline">
           <span>Fan fleet total: <strong style="color:${_col}">${_tot} CFM</strong> (${_mf.length} fan${_mf.length!==1?'s':''} measured)</span>
-          ${_req ? `<span style="color:var(--muted)">|</span><span>ASHRAE 62.2 req: <strong>${_req} CFM</strong></span><span style="color:${_col};font-weight:600;margin-left:4px">${_lbl}</span>` : '<span style="color:var(--muted)">Conditioned area required</span>'}
+          ${_req ? `<span>ASHRAE 62.2 req: <strong>${_req} CFM</strong></span><span style="color:${_col};font-weight:600;margin-left:4px">${_lbl}</span>` : '<span style="color:var(--muted)">Conditioned area required</span>'}
         </div>
         ${_replHtml}
       </div>`;
     })()}
     <div class="struct-subhdr" style="margin-top:12px">REDCALC ventilation requirement ${tip('Reduced ventilation calculation. Enter the estimated value pre-work and the actual measured value after QCI.')}</div>
-    <div class="row2">
+    <div class="row2 pair">
       <div class="field"><label>Estimate (CFM)</label>
-        <input type="number" inputmode="decimal" min="0" value="${redEst}" placeholder="Pre-work estimate" onchange="state.ashrae_62_2.redcalc_estimate=this.value===''?null:numGuard(this.value,this,0,2000,0,true);renderAll()"></div>
+        <input type="number" inputmode="decimal" min="0" value="${redEst}" onchange="state.ashrae_62_2.redcalc_estimate=this.value===''?null:numGuard(this.value,this,0,2000,0,true);renderAll()"></div>
       <div class="field"><label>Actual after QCI (CFM)</label>
-        <input type="number" inputmode="decimal" min="0" value="${redAct}" placeholder="Post-QCI measured" onchange="state.ashrae_62_2.redcalc_actual=this.value===''?null:numGuard(this.value,this,0,2000,0,true);renderAll()"></div>
+        <input type="number" inputmode="decimal" min="0" value="${redAct}" onchange="state.ashrae_62_2.redcalc_actual=this.value===''?null:numGuard(this.value,this,0,2000,0,true);renderAll()"></div>
     </div>
     ${_redHint}
   `, false);
@@ -11828,17 +11883,17 @@ function renderElectrical() {
   return sec('Electrical Issues', `
     <p class="note note-method" style="font-size:11px;color:var(--muted);margin-bottom:8px">DCF Electrical section: panel info, code violations, and fan wiring feasibility. Issues flagged here may require electrician sign-off before weatherization proceeds.</p>
     <div class="struct-subhdr">Electrical Panel</div>
-    <div class="row2">
+    <div class="row3 lead">
       <div class="field"><label>Panel type</label>
         <select onchange="setElecField('panel_type',this.value)">
           ${[['breakers','Circuit Breakers'],['fuses','Fuses'],['mixed','Mixed / Sub-panels']].map(([v,l])=>`<option value="${v}" ${el.panel_type===v?'selected':''}>${l}</option>`).join('')}
         </select></div>
       <div class="field"><label>Amp rating ${tip('Main panel rated amperage. Common values: 100A, 150A, 200A.')}</label>
-        <input type="number" inputmode="decimal" min="30" max="800" step="50" value="${el.amp_rating}" placeholder="e.g. 200" onchange="setElecField('amp_rating',this.value===''?'':numGuard(this.value,this,30,800,state.electrical.amp_rating||100))"></div>
-    </div>
-    <div class="row3">
+        <input type="number" inputmode="numeric" min="30" max="800" step="50" value="${el.amp_rating}" placeholder="e.g. 200" onchange="setElecField('amp_rating',this.value===''?'':numGuard(this.value,this,30,800,state.electrical.amp_rating||100))"></div>
       <div class="field"><label>Available slots ${tip('Empty breaker slots remaining in panel.')}</label>
-        <input type="number" inputmode="decimal" min="0" max="84" step="1" value="${el.available_slots}" placeholder="#" onchange="setElecField('available_slots',this.value?+this.value:'')"></div>
+        <input type="number" inputmode="numeric" min="0" max="84" step="1" value="${el.available_slots}" placeholder="#" onchange="setElecField('available_slots',this.value?+this.value:'')"></div>
+    </div>
+    <div class="row2">
       <div class="field"><label>Wire type ${tip('Copper, aluminum, or mixed. Note gauge if visible.')}</label>
         <select onchange="setElecField('wire_type',this.value)">
           ${[['','-- select --'],['copper','Copper'],['aluminum','Aluminum'],['mixed','Mixed Cu/Al'],['unknown','Unknown']].map(([v,l])=>`<option value="${v}" ${el.wire_type===v?'selected':''}>${l}</option>`).join('')}
@@ -11850,7 +11905,7 @@ function renderElectrical() {
     <div class="struct-subhdr" style="margin-top:12px">Knob &amp; Tube Inspection</div>
     ${kt_ext
       ? '<div class="badge-readonly nfa-deficit" style="margin-bottom:6px">Knob &amp; tube flagged in Exterior Observations</div>'
-      : '<div style="font-size:11px;color:var(--muted);margin-bottom:6px">Not flagged in Exterior Observations.</div>'}
+      : ''}
     <label class="ext-obs-chk"><input type="checkbox" ${el.knob_tube_found?'checked':''} onchange="setElecField('knob_tube_found',this.checked)">Knob &amp; tube wiring found during interior inspection ${tip('K&T in walls, attic, or basement. If present, insulation cannot contact K&T wiring.')}</label>
 
     <div class="struct-subhdr" style="margin-top:12px">Code Issues ${issueCount > 0 ? '<span class="badge-readonly nfa-deficit" style="font-size:10px;margin-left:6px;padding:1px 6px">' + issueCount + ' flagged</span>' : ''}</div>
@@ -11864,14 +11919,14 @@ function renderElectrical() {
     <div class="struct-subhdr" style="margin-top:12px">Mechanical Ventilation Fan Wiring</div>
     <div class="field"><label>Rooms needing mech vent fans ${tip('List rooms where exhaust fans are needed or being upgraded. Ties to ASHRAE 62.2 fan inventory.')}</label>
       <input type="text" value="${el.mech_vent_rooms}" placeholder="e.g. Bath 1, Bath 2, Kitchen" style="width:100%" onchange="setElecField('mech_vent_rooms',this.value)"></div>
-    <div class="row3" style="margin-top:6px">
-      <div class="field"><label>Distance to panel (ft) ${tip('Wire run distance from fan location to electrical panel.')}</label>
-        <input type="number" inputmode="decimal" min="0" max="500" step="1" value="${el.new_fan.distance_to_panel}" placeholder="ft" onchange="setElecFan('distance_to_panel',this.value?+this.value:'')"></div>
+    <div class="row3 lead" style="margin-top:6px">
       <div class="field"><label>Ease of installation</label>
         <select onchange="setElecFan('ease',this.value)">
           ${[['','-- select --'],['1st_floor','1st floor (easy)'],['2nd_floor','2nd floor (moderate)'],['chaseways','Through chaseways (difficult)'],['other','Other']].map(([v,l])=>`<option value="${v}" ${el.new_fan.ease===v?'selected':''}>${l}</option>`).join('')}
         </select></div>
-      <div class="field" style="align-self:center;padding-top:16px">
+      <div class="field"><label>Distance to panel (ft) ${tip('Wire run distance from fan location to electrical panel.')}</label>
+        <input type="number" inputmode="numeric" min="0" max="500" step="1" value="${el.new_fan.distance_to_panel}" placeholder="ft" onchange="setElecFan('distance_to_panel',this.value?+this.value:'')"></div>
+      <div class="field">
         <label class="ext-obs-chk"><input type="checkbox" ${el.new_fan.sub_panel_needed?'checked':''} onchange="setElecFan('sub_panel_needed',this.checked)">Sub-panel needed</label>
       </div>
     </div>
@@ -11904,36 +11959,36 @@ function renderAirLeak() {
   const a50Col = _a50 < 3 ? 'var(--good)' : _a50 < 7 ? 'var(--warn)' : 'var(--bad)';
   const a50Lbl = _a50 < 3 ? 'tight · best practice' : _a50 < 5 ? 'good' : _a50 < 7 ? 'typical' : _a50 < 12 ? 'leaky' : 'very leaky';
   const anCol  = _achn < 0.15 ? 'var(--bad)' : _achn < 0.35 ? 'var(--warn)' : _achn < 1.0 ? 'var(--good)' : 'var(--bad)';
-  const anNote = _achn < 0.15 ? 'very tight — supplemental mechanical vent required'
-               : _achn < 0.35 ? 'tight — verify ASHRAE 62.2 mechanical vent is in place'
-               : _achn < 1.0  ? 'typical residential range'
-               :                'high — significant infiltration load';
+  const anNote = _achn < 0.15 ? 'very tight'
+               : _achn < 0.35 ? 'tight'
+               : _achn < 1.0  ? 'typical'
+               :                'high';
   const _nfNames = {12:'Exposed (coastal/open)',14:'Two-story average',17:'Average (suburban)',20:'Sheltered (urban/woods)'};
   const nfVal  = _nfList.length === 1 ? String(_nfList[0]) : _nfList.join(' / ') + ' per structure';
   const nfLbl  = _nfList.length === 1 ? (_nfNames[_nfList[0]] || ('n='+_nfList[0])) : 'differs by structure; each applied to its own CFM50';
   const r = (lbl, val, col, note) => `<tr>
     <td style="padding:5px 10px;color:var(--muted);font-size:11px;white-space:nowrap;border-bottom:1px solid var(--border)">${lbl}</td>
-    <td style="padding:5px 10px;font-weight:600;color:${col};font-size:12px;border-bottom:1px solid var(--border)">${val}</td>
-    <td style="padding:5px 10px;color:var(--muted);font-size:10px;font-style:italic;border-bottom:1px solid var(--border)">${note||''}</td></tr>`;
+    <td${note?'':' colspan="2"'} style="padding:5px 10px;font-weight:600;color:${col};font-size:12px;border-bottom:1px solid var(--border)">${val}</td>
+    ${note?`<td style="padding:5px 10px;color:var(--muted);font-size:11px;white-space:nowrap;border-bottom:1px solid var(--border)">${note}</td>`:''}</tr>`;
   const multi = state.structures.length > 1;
   const perStruct = multi ? state.structures.map(st => {
     const c=+st.cfm50, v=+st.cond_volume; if (!c||!v) return '';
     const a=(c*60/v); const col=a<3?'var(--good)':a<7?'var(--warn)':'var(--bad)';
-    return `<span style="font-size:10px">${st.name||'Structure'}: <strong style="color:${col}">${c.toLocaleString()} CFM50 · ${a.toFixed(1)} ACH50</strong></span>`;
-  }).filter(Boolean).join('<span style="color:var(--border)"> | </span>') : '';
+    return `<span style="font-size:11px">${st.name||'Structure'}: <strong style="color:${col}">${c.toLocaleString()} CFM50 · ${a.toFixed(1)} ACH50</strong></span>`;
+  }).filter(Boolean).join('') : '';
   return sec('Air Leakage Summary', `
     <table style="width:100%;border-collapse:collapse;background:var(--panel3);border-radius:6px;overflow:hidden;border:1px solid var(--border)">
       <tbody>
-        ${r('Total CFM50', _cfm.toLocaleString()+' CFM50', 'var(--text)', multi ? state.structures.length+' structures combined' : '')}
+        ${r('Total CFM50', _cfm.toLocaleString()+' CFM50', 'var(--text)', '')}
         ${r('Whole-house ACH50', _a50.toFixed(1), a50Col, a50Lbl)}
         ${_infSr
-          ? r('Specific infiltration', _infSr.s_heat.toFixed(0)+' ft/min · C<sub>f</sub> '+_cfList.map(c=>c.toFixed(2)).join(' / '), 'var(--muted)', 'heating-season average from station wind and temperature')
-          : r('LBL n-factor', nfVal+' — '+nfLbl, 'var(--muted)', 'no station weather file; static exposure factor')}
+          ? r('Specific infiltration', _infSr.s_heat.toFixed(0)+' ft/min · Cf '+_cfList.map(c=>c.toFixed(2)).join(' / '), 'var(--muted)', '')
+          : r('LBL n-factor, no station weather', nfVal+' — '+nfLbl, 'var(--muted)', '')}
         ${r('Natural ACH (ACHn)', _achn.toFixed(2), anCol, anNote)}
-        ${r('Natural infiltration', _cfmNat.toLocaleString()+' CFM', 'var(--text)', 'estimated under typical weather conditions')}
+        ${r('Natural infiltration', _cfmNat.toLocaleString()+' CFM', 'var(--text)', '')}
       </tbody>
     </table>
-    ${multi && perStruct ? `<div class="unit" style="margin-top:6px;display:flex;flex-wrap:wrap;gap:8px">${perStruct}</div>` : ''}
+    ${multi && perStruct ? `<div class="unit" style="margin-top:6px;display:flex;flex-direction:column;gap:4px">${perStruct}</div>` : ''}
     ${_achn < 0.35 ? `<div class="unit" style="margin-top:5px;color:var(--warn)">ACHn under 0.35 &mdash; confirm ASHRAE 62.2 mechanical ventilation is adequate before air sealing.</div>` : ''}
     <div class="note note-method" style="margin-top:5px">${_infSr
       ? `CFMnat = ELA &times; S &divide; C<sub>f</sub> (Sherman-Grimsrud), ELA = CFM50 &divide; 2756 and S = 196.9[0.0169(0.447v)&sup2; + 0.0144|5&frasl;9&Delta;T|]<sup>&frac12;</sup> evaluated monthly on ${state.climate.station} weather and averaged by heating degree-day share. C<sub>f</sub> is the NEAT story factor.`
@@ -12025,15 +12080,15 @@ function renderHealthSafety() {
     : '';
   return sec('Health &amp; Safety', `
     ${all_e ? `<p style="font-size:11px;color:var(--muted)">All-electric home — combustion-related tests skipped.</p>` : `<p class="note note-method" style="font-size:11px;color:var(--muted)">BPI-1200 simplified flag list. Any "Fail" generates a hold; insulation measures cannot proceed until cleared.</p>`}
-    ${!all_e ? `<div class="row3">
+    ${!all_e ? `<div class="row2 pair">
       <div class="field"><label>CO test</label>${opts('co_test')}</div>
-      <div class="field"><label>Draft test (atmospheric)</label>${opts('draft_test')}</div>
+      <div class="field"><label>Draft test</label>${opts('draft_test')}</div>
       <div class="field"><label>Gas leak test</label>${opts('gas_leak')}</div>
-    </div>
     <div class="field"><label>Combustion air adequate?</label>
       <select onchange="state.health_safety.combustion_air=this.value;renderAll()">
         ${[['unknown','Unknown'],['yes','Yes'],['no','No']].map(([v,l])=>`<option value="${v}" ${hs.combustion_air===v?'selected':''}>${l}</option>`).join('')}
       </select>
+    </div>
     </div>` : ''}
     <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;margin-top:6px">
       ${chk('asbestos','Asbestos suspected (pre-1980 home)')}
@@ -12111,10 +12166,11 @@ function renderCAZPanel() {
     <div class="struct-subhdr" style="margin-top:12px">CAZ Pressure Diagnostics ${tip('Combustion Appliance Zone depressurization test. Measures worst-case depressurization to determine spillage risk.')}</div>
     <div class="caz-panel">
       <div class="caz-baseline">
-        <div class="caz-baseline-label">Baseline pressure readings (Pa, negative = depressurized)</div>
+        <div class="caz-baseline-label">Baseline pressure (Pa)</div>
+        <div class="note note-method">Negative = depressurized.</div>
         <div class="row4">
           ${caz.pressures.map((v,i) => `<div class="field"><label>Reading ${i+1} (Pa)</label>
-            <input type="number" inputmode="decimal" step="0.1" min="-${CAZ_PA_LIMIT}" max="${CAZ_PA_LIMIT}" value="${v !== null ? v : ''}" placeholder="Pa" onchange="setCazPressure(${i},this.value)"></div>`).join('')}
+            <input type="number" step="0.1" min="-${CAZ_PA_LIMIT}" max="${CAZ_PA_LIMIT}" value="${v !== null ? v : ''}" placeholder="Pa" onchange="setCazPressure(${i},this.value)"></div>`).join('')}
         </div>
         <div class="row4" style="margin-top:4px">
           <div class="field"><label>Worst-case CAZ pressure</label>
@@ -12139,7 +12195,7 @@ function renderCAZPanel() {
             </tr></thead>
             <tbody>${caz.appliances.map((app, i) => `<tr>
               <td class="caz-row-label cell-hdr" data-label="">${app.label}</td>
-              <td data-label="Draft (Pa)"><input type="number" inputmode="decimal" step="0.1" value="${app.draft_pa !== null ? app.draft_pa : ''}" placeholder="Pa" onchange="setCazApp(${i},'draft_pa',this.value)" style="width:70px"></td>
+              <td data-label="Draft (Pa)"><input type="number" step="0.1" value="${app.draft_pa !== null ? app.draft_pa : ''}" placeholder="Pa" onchange="setCazApp(${i},'draft_pa',this.value)" style="width:70px"></td>
               <td data-label="Spillage"><select onchange="setCazApp(${i},'spillage',this.value)" style="width:70px">
                 ${[['','--'],['pass','Pass'],['fail','Fail'],['na','N/A']].map(([v,l])=>`<option value="${v}" ${app.spillage===v?'selected':''}>${l}</option>`).join('')}
               </select></td>
@@ -12147,7 +12203,7 @@ function renderCAZPanel() {
               <td data-label="CO pass/fail"><select onchange="setCazApp(${i},'co_pass',this.value)" style="width:70px">
                 ${[['','--'],['pass','Pass'],['fail','Fail'],['na','N/A']].map(([v,l])=>`<option value="${v}" ${app.co_pass===v?'selected':''}>${l}</option>`).join('')}
               </select></td>
-              <td class="cell-wide" data-label="Equipment description"><input type="text" value="${app.desc}" placeholder="Make / model / BTU" onchange="setCazApp(${i},'desc',this.value)" style="width:160px"></td>
+              <td class="cell-wide${app.desc || /^(Smallest|Largest|Other)/.test(app.label) ? '' : ' caz-desc-opt'}" data-label="Equipment description"><input type="text" value="${app.desc}" placeholder="Make / model / BTU" onchange="setCazApp(${i},'desc',this.value)" style="width:160px"></td>
             </tr>`).join('')}
             </tbody>
           </table>
@@ -12186,7 +12242,6 @@ function renderRates() {
   const _mv = _fr.length > 1 ? Math.min(..._fr.map(f => f.v)) : null;
   const _cmpHint = _fr.length > 1
     ? '<div style="margin-top:8px;padding:7px 10px;background:rgba(61,255,139,.05);border-radius:5px;border:1px solid var(--border)">'
-      + '<div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:5px">Delivered cost comparison ($/MMBTU)</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:5px">'
       + _fr.map(function(f){ var rel=f.v/_mv; var c=rel<1.05?'good':rel<1.6?'warn':'bad'; return '<span style="background:var(--tag-'+c+');border-radius:4px;padding:3px 9px;font-size:11px"><strong style="color:var(--'+c+')">'+ f.n +'</strong> $'+ Math.round(f.v) +'/MMBTU'+(rel<1.05?' ✓ cheapest':'')+'</span>'; }).join('')
       + '</div></div>'
@@ -12194,8 +12249,8 @@ function renderRates() {
   // Equipment set to a fuel marked not-applicable: flag the conflict, never block.
   const _mm = all_e ? [] : ['gas','oil','propane'].filter(function(f){ return _inUse[f] && !av[f]; });
   const _avChk = f => `<label class="ext-obs-chk"><input type="checkbox" ${av[f]?'checked':''} onchange="state.rates.avail.${f}=this.checked;recalc()">${f.charAt(0).toUpperCase()+f.slice(1)}</label>`;
-  const _avRow = all_e ? '' : `<div class="ext-obs-group" style="margin-bottom:8px;align-items:center">
-      <span style="font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-right:4px">Utilities at this house ${tip('Check only the fuels actually serving this house. Unchecked fuels hide their rate field and drop out of the cost comparison. Annual costs always follow the fuel each piece of equipment is set to.')}</span>
+  const _avRow = all_e ? '' : `<div class="ext-obs-group" style="margin-bottom:8px;flex-direction:row;flex-wrap:wrap;column-gap:16px">
+      <span style="flex-basis:100%;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-right:4px">Utilities at this house ${tip('Check only the fuels actually serving this house. Unchecked fuels hide their rate field and drop out of the cost comparison. Annual costs always follow the fuel each piece of equipment is set to.')}</span>
       ${_avChk('gas')}${_avChk('oil')}${_avChk('propane')}
     </div>${_mm.length ? `<div class="unit" style="margin-bottom:8px;color:var(--warn)">&#9888; Equipment in HVAC is set to ${_mm.join(', ')} — check the box above or change the equipment fuel.</div>` : ''}`;
   // Rate fields for checked fuels only, chunked two-up to keep the row rhythm.
@@ -12210,7 +12265,7 @@ function renderRates() {
   _cells.push(`<div class="field"><label>DHW gal/person/day</label>
         <input type="number" inputmode="decimal" min="0" value="${r.gpd}" onchange="setRate('gpd', this.value, this)"></div>`);
   let _rateRows = '';
-  for (let i = 0; i < _cells.length; i += 2) _rateRows += `<div class="row2">${_cells.slice(i, i+2).join('')}</div>`;
+  for (let i = 0; i < _cells.length; i += 2) _rateRows += `<div class="row2 pair">${_cells.slice(i, i+2).join('')}</div>`;
   return sec('Utility Rates', `
     ${_avRow}
     ${_rateRows}
@@ -12228,7 +12283,7 @@ function renderHPScenario() {
   return sec('Heat Pump Replaces Fossil', `
     <p class="note note-method" style="font-size:11px;color:var(--muted)">Compares your existing fossil heating to a cold-climate heat pump retrofit. Uses NEEP-style cap derate.</p>
     <label>${`<input type="checkbox" ${sc.interest?'checked':''} onchange="state.hp_scenario.interest=this.checked;recalc()"> Run HP-replaces-fossil scenario`}</label>
-    <div class="row3">
+    <div class="row3 lead">
       <div class="field"><label>HP type</label>
         <select onchange="state.hp_scenario.type=this.value;recalc()">
           ${[['ccashp','Cold-climate ASHP (NEEP)'],['heat_pump_ducted','Standard ASHP'],['heat_pump_ductless','Mini-split ductless']].map(([v,l])=>`<option value="${v}" ${sc.type===v?'selected':''}>${l}</option>`).join('')}
@@ -12241,10 +12296,10 @@ function renderHPScenario() {
     <div id="hpTypeHint" style="margin-top:6px"></div>
     <div class="row2" style="align-items:start">
       <div class="field"><label>Rated capacity (BTU/h)</label>
-        <input type="number" inputmode="decimal" value="${sc.capacity_btuh}" onchange="state.hp_scenario.capacity_btuh=+this.value;recalc()">
+        <input type="number" inputmode="numeric" value="${sc.capacity_btuh}" onchange="state.hp_scenario.capacity_btuh=+this.value;recalc()">
         <div id="hpCapHint" class="unit" style="margin-top:3px"></div></div>
       <div class="field"><label>Install cost ($)</label>
-        <input type="number" inputmode="decimal" value="${sc.install_cost}" placeholder="enter quote" onchange="state.hp_scenario.install_cost=this.value?+this.value:'';recalc()"></div>
+        <input type="number" inputmode="numeric" value="${sc.install_cost}" placeholder="enter quote" onchange="state.hp_scenario.install_cost=this.value?+this.value:'';recalc()"></div>
     </div>
     <div class="field"><label>Supplemental heat</label>
       <select onchange="state.hp_scenario.supplemental=this.value;recalc()">
@@ -12666,7 +12721,7 @@ function updateHvacHints(b) {
 }
 
 // Injects a sizing hint below the HP scenario capacity field after each recalc.
-// Shows peak heat load, nearest standard HP size, and a prefill button.
+// Shows peak heat load, the entered size against it, and a prefill to the nearest standard size.
 // Purely additive display derived from already-computed b.peak.heat; no formula change.
 function updateHpCapHint(b) {
   const el = document.getElementById('hpCapHint');
@@ -12678,20 +12733,15 @@ function updateHpCapHint(b) {
   const suggested = STD.find(s => s >= peakH) || STD[STD.length - 1];
   const cap = +state.hp_scenario.capacity_btuh || 0;
   const fmtK = n => (n / 1000).toFixed(0) + 'k';
-  const tons = n => (n / 12000).toFixed(1) + ' ton';
-  const peakStr = fmtK(peakH) + ' BTU/h (' + tons(peakH) + ')';
-  const sugStr  = fmtK(suggested) + ' BTU/h (' + tons(suggested) + ')';
-  let hint = 'Peak heat load: <strong>' + peakStr + '</strong> &middot; nearest standard HP: <strong>' + sugStr + '</strong>';
+  let hint = fmtK(peakH) + ' BTU/h load';
   if (cap > 0) {
     const ratio = cap / peakH;
     const col = ratio >= 1.0 && ratio <= 1.4 ? 'var(--good)' : ratio > 1.4 ? 'var(--warn)' : 'var(--bad)';
     const lbl = ratio < 1.0 ? 'undersized' : ratio <= 1.4 ? 'right-sized' : 'oversized';
-    hint += ' &middot; <span style="color:' + col + '">' + (ratio * 100).toFixed(0) + '% of load &middot; ' + lbl + '</span>';
+    hint += ' &middot; <span style="color:' + col + '">' + (ratio * 100).toFixed(0) + '% ' + lbl + '</span>';
   }
   if (cap !== suggested) {
-    hint += ' &middot; <button onclick="state.hp_scenario.capacity_btuh=' + suggested + ';recalc()" class="prefill-btn">prefill ' + sugStr + '</button>';
-  } else {
-    hint += ' &middot; <span style="color:var(--good)">matches suggestion ✓</span>';
+    hint += ' <button onclick="state.hp_scenario.capacity_btuh=' + suggested + ';recalc()" class="prefill-btn">prefill ' + fmtK(suggested) + ' BTU/h</button>';
   }
   el.innerHTML = hint;
 }
@@ -12708,55 +12758,27 @@ function updateHpTypeHint() {
   const hList = state.hvac.heating;
   const primary = hList.find(h => h.role === 'primary') || hList[0];
   if (!primary || !primary.type) { el.innerHTML = ''; return; }
-  // Label comes off the catalog so a new equipment type never falls back to a raw key.
-  const _labels = {};
-  HEAT_TYPE_GROUPS.forEach(function(g){ g[1].forEach(function(o){ _labels[o[0]] = o[1].replace(/\s*\(~?[\d.]+%\)$/,''); }); });
-  const existingLabel = _labels[primary.type] || primary.type;
   const _isAlreadyHP = ['ccashp','heat_pump_ducted','heat_pump_ductless','gshp','wshp','pthp'].includes(primary.type);
   const DUCTED_HEAT = ['gravity_furnace','atm_furnace','induced_furnace','condensing_furnace',
                        'oil_furnace','oil_condensing_furnace','electric_furnace','hydro_air'];
-  const BOILER_HEAT = ['steam_boiler_gas','steam_boiler_oil','gravity_hw_boiler',
-                       'boiler_gas','boiler_oil','condensing_boiler','electric_boiler','coal_boiler'];
   const _hasDucts    = DUCTED_HEAT.includes(primary.type);
-  const _isBoiler    = BOILER_HEAT.includes(primary.type);
   const _isElecRes   = ['electric_resistance','electric_radiant'].includes(primary.type);
   if (_isAlreadyHP) {
-    el.innerHTML = '<div class="unit" style="color:var(--muted);font-style:italic">Primary heating is already a heat pump — scenario models replacing it with the selected HP type.</div>';
+    el.innerHTML = '<div class="unit">Primary heating is already a heat pump</div>';
     return;
   }
-  let suggested, sugLabel, reason;
+  // Ducted homes reuse the ductwork; hydronic and unknown homes go ductless to
+  // avoid new ducts; electric resistance is a direct swap to the cold-climate unit.
+  let suggested, sugLabel;
   if (_hasDucts) {
     suggested = 'ccashp'; sugLabel = 'Cold-climate ASHP (ducted)';
-    reason = 'existing ductwork can be reused — no new duct installation';
-  } else if (_isBoiler) {
-    suggested = 'heat_pump_ductless'; sugLabel = 'Mini-split / ductless';
-    reason = 'hydronic homes typically lack supply ducts — ductless avoids new ductwork cost';
   } else if (_isElecRes) {
     suggested = 'ccashp'; sugLabel = 'Cold-climate ASHP';
-    reason = 'direct electric replacement — highest efficiency upgrade path for all-electric homes';
   } else {
     suggested = 'heat_pump_ductless'; sugLabel = 'Mini-split / ductless';
-    reason = 'ductwork status uncertain — ductless is the lower-risk retrofit default';
   }
-  const effVal = +primary.eff;
-  const isHPEff = _isAlreadyHP;
-  const effStr = effVal > 0
-    ? ' · ' + (isHPEff ? 'HSPF ' + effVal : 'AFUE ' + (effVal < 1.5 ? Math.round(effVal * 100) + '%' : effVal + '%'))
-    : '';
-  const curType = state.hp_scenario.type;
-  let html = '<div style="padding:7px 10px;background:rgba(61,255,139,.06);border:1px solid var(--border);border-radius:5px;line-height:1.65">'
-    + '<div style="font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.4px;margin-bottom:3px">RETROFIT SUGGESTION</div>'
-    + 'Primary: <strong>' + existingLabel + '</strong>' + effStr + '<br>'
-    + 'Suggested HP type: <strong>' + sugLabel + '</strong> <span style="color:var(--muted);font-size:10px">(' + reason + ')</span>';
-  if (curType === suggested) {
-    html += ' &middot; <span style="color:var(--good)">already selected ✓</span>';
-  } else {
-    html += ' &middot; <button onclick="state.hp_scenario.type=\'' + suggested + '\';recalc()" '
-      + 'style="background:none;border:none;color:var(--accent);font-size:10px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit" '
-      + 'title="Set HP type to ' + sugLabel + '">use this type</button>';
-  }
-  html += '</div>';
-  el.innerHTML = html;
+  el.innerHTML = state.hp_scenario.type === suggested ? ''
+    : '<button type="button" class="add-btn" style="margin-top:0" onclick="state.hp_scenario.type=\'' + suggested + '\';recalc()">Suggest: ' + sugLabel + '</button>';
 }
 
 // Surfaces electrical panel readiness for the HP retrofit from state.electrical.
@@ -12768,9 +12790,10 @@ function updateHpElecHint() {
   if (!el) return;
   if (!state.hp_scenario.interest) { el.innerHTML = ''; return; }
   const e = state.electrical || {};
+  const _jump = '<button type="button" class="prefill-btn" onclick="jumpToSection(\'electrical_issues\')">Open Electrical</button>';
   const hasPanelData = e.panel_type || e.amp_rating || e.wire_type;
   if (!hasPanelData) {
-    el.innerHTML = '<div class="unit" style="color:var(--muted)">Complete §9 Electrical to see panel readiness for HP retrofit.</div>';
+    el.innerHTML = '<div class="unit">Electrical panel not recorded ' + _jump + '</div>';
     return;
   }
   const issues = [];
@@ -12792,22 +12815,20 @@ function updateHpElecHint() {
     issues.push('Service amp rating unrecorded — verify service size before HP install');
   }
   if (e.panel_type === 'breakers' && slots !== null && slots > 0) {
-    infos.push('Breaker panel · ' + slots + ' slot' + (slots === 1 ? '' : 's') + ' available');
-  } else if (e.panel_type === 'breakers') {
-    infos.push('Breaker panel');
+    infos.push(slots + ' slot' + (slots === 1 ? '' : 's') + ' available');
   }
   if (e.wire_type === 'copper') infos.push('Copper wiring');
   if (e.amp_rating) infos.push(e.amp_rating + 'A service');
   const bg  = issues.length ? 'rgba(255,176,0,.06)'   : 'rgba(61,255,139,.06)';
   const bdr = issues.length ? 'rgba(255,176,0,.22)'   : 'rgba(61,255,139,.22)';
-  let html = '<div style="padding:7px 10px;background:' + bg + ';border:1px solid ' + bdr + ';border-radius:5px;line-height:1.65">'
-    + '<div style="font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.4px;margin-bottom:3px">ELECTRICAL PANEL — HP READINESS (§9)</div>';
+  let html = '<div style="padding:7px 10px;background:' + bg + ';border:1px solid ' + bdr + ';border-radius:5px;line-height:1.65">';
   if (issues.length) {
     html += issues.map(i => '<div style="color:var(--warn)">⚠ ' + i + '</div>').join('');
-    if (infos.length) html += '<div style="color:var(--muted);font-size:10px;margin-top:3px">' + infos.join(' · ') + '</div>';
+    if (infos.length) html += '<div style="color:var(--muted);font-size:11px;margin-top:3px">' + infos.join(' · ') + '</div>';
+    html += _jump;
   } else {
     html += '<span style="color:var(--good)">✓ Panel appears compatible</span>';
-    if (infos.length) html += ' <span style="color:var(--muted);font-size:10px">— ' + infos.join(' · ') + '</span>';
+    if (infos.length) html += ' <span style="color:var(--muted);font-size:11px">— ' + infos.join(' · ') + '</span>';
   }
   html += '</div>';
   el.innerHTML = html;
@@ -12853,12 +12874,10 @@ function updateRatesConsumptionHint(b) {
   }
   if (!parts.length && !billLine) { el.innerHTML = ''; return; }
   el.innerHTML = '<div style="margin-top:6px;padding:6px 10px;background:rgba(61,255,139,.04);border:1px solid rgba(61,255,139,.18)">'
-    + '<div style="font-size:9px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px">Computed annual consumption — compare to utility bills</div>'
     + (parts.length ? '<div style="font-size:11px;color:var(--muted2);display:flex;flex-wrap:wrap;gap:3px 14px">'
       + parts.map(function(p){ return '<span>' + p + ' /yr</span>'; }).join('')
       + '</div>' : '')
     + billLine
-    + (actCost === 0 ? '<div style="font-size:9px;color:var(--muted);margin-top:3px">Enter total utility spend above to compare model vs. actual bills.</div>' : '')
     + '</div>';
 }
 
@@ -13816,7 +13835,7 @@ function renderResults(b, measures, hp) {
         <table class="res measures-res">
           <thead><tr><th class="sortable" onclick="sortMeasures('name')" title="Sort alphabetically by measure name">Measure${_si('name')}</th><th class="sortable" onclick="sortMeasures('cost')" title="Sort by installed cost">Cost${_si('cost')}</th><th class="sortable" onclick="sortMeasures('annSave')" title="Sort by annual savings (default)">Ann. savings${_si('annSave')}</th><th class="sortable" onclick="sortMeasures('payback')" title="Sort by simple payback period">Payback${_si('payback')}</th><th class="sortable" onclick="sortMeasures('npvSave')" title="Sort by present value of savings">PV Savings${_si('npvSave')}</th><th class="sortable" onclick="sortMeasures('sir')" title="Sort by individual SIR">SIR${_si('sir')}</th><th title="Cumulative SIR down the SIR rank order, the order the funded package is cut in — the running figure shows only while the table is in that order; click SIR to restore it">Cumul. SIR</th></tr></thead>
           <tbody>${displayMeasures.map(m => { const _mOpen = _measOpenSet.has(m.name); return `<tr class="${m.funded?'m-row-fund':'m-row-skip'}${m.programEligible===false?' m-row-ineligible':''}${m.programEligible===false&&_hideIneligible?' m-hidden-inelig':''}${m.userExcluded?' m-row-excluded':''} m-meas-row${_mOpen?' meas-open':''}" data-mname="${_escA(m.name)}" style="${!m.funded?'opacity:0.55':''}">
-            <td class="cell-wide meas-name-cell" data-label="Measure" onclick="toggleMeasRow('${_escJs(m.name)}',event)" role="button" tabindex="0" aria-expanded="${_mOpen}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMeasRow('${_escJs(m.name)}',event)}"><div style="font-weight:500">${m.programEligible === false ? '' : `<input type="checkbox" class="meas-sel-chk" ${m.userExcluded?'':'checked'} onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onchange="toggleMeasExcluded('${_escJs(m.name)}')" aria-label="Keep ${_escA(m.name)} in scope — uncheck to mark it out of scope" title="Uncheck to move this measure out of scope">`}<span class="meas-chev" aria-hidden="true">${_mOpen?'▾':'▸'}</span>${MTYPE_SHORT[m.measureType]?`<span class="mtype-badge mtype-${m.measureType}">${MTYPE_SHORT[m.measureType]}</span>`:''} ${m===_bestSirM?`<span class="best-roi-star" aria-label="Best ROI" title="Highest individual SIR in this audit — best return on investment">★</span>`:''}${m.name}</div>${(()=>{const _n=splitMeasNote(m.note,m.cite,m.extra);return `<div style="font-size:10px;color:var(--muted)">${_n.screen}</div>${_n.full?`<div class="meas-note-full">${_n.full}</div>`:''}`;})()}</td>
+            <td class="cell-wide meas-name-cell" data-label="Measure" onclick="toggleMeasRow('${_escJs(m.name)}',event)" role="button" tabindex="0" aria-expanded="${_mOpen}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMeasRow('${_escJs(m.name)}',event)}"><div style="font-weight:500">${m.programEligible === false ? '' : `<label class="meas-sel-lbl" onclick="event.stopPropagation()"><input type="checkbox" class="meas-sel-chk" ${m.userExcluded?'':'checked'} onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onchange="toggleMeasExcluded('${_escJs(m.name)}')" aria-label="Keep ${_escA(m.name)} in scope — uncheck to mark it out of scope" title="Uncheck to move this measure out of scope"></label>`}<span class="meas-chev" aria-hidden="true">${_mOpen?'▾':'▸'}</span>${MTYPE_SHORT[m.measureType]?`<span class="mtype-badge mtype-${m.measureType}">${MTYPE_SHORT[m.measureType]}</span>`:''} ${m===_bestSirM?`<span class="best-roi-star" aria-label="Best ROI" title="Highest individual SIR in this audit — best return on investment">★</span>`:''}${m.name}</div>${(()=>{const _n=splitMeasNote(m.note,m.cite,m.extra);return `<div style="font-size:10px;color:var(--muted)">${_n.screen}</div>${_n.full?`<div class="meas-note-full">${_n.full}</div>`:''}`;})()}</td>
             <td data-label="Cost"${m.costSrc ? ` title="${String(m.costSrc).replace(/"/g,'&quot;')}"` : ''}>$${fmt(Math.round(m.cost))}${m.costEst ? '<span style="color:var(--warn);font-size:10px" title="Not a program price line — screening estimate">*</span>' : ''}</td>
             <td data-label="Ann. savings">$${fmtSv(m.annSave)}/yr</td>
             <td data-label="Payback" style="white-space:nowrap;color:${m.payback===Infinity?'var(--muted)':m.payback<5?'var(--good)':m.payback<10?'var(--warn)':'var(--bad)'}">${m.payback===Infinity?'—':m.payback.toFixed(1)+' yr'}</td>
@@ -13871,7 +13890,7 @@ function renderResults(b, measures, hp) {
         <tbody>${_holdRows.map(h => `<tr>
           <td data-label="Barrier">${HOLD_LABEL[h.id] || h.id}</td>
           <td data-label="Status">${h.status === 'blocked' ? '<span class="tag b">BLOCKED</span>' : h.status === 'presumed' ? '<span class="tag" style="color:var(--warn)">PRESUMED</span>' : h.status === 'not_tested' ? '<span class="tag" style="color:var(--warn)">NOT TESTED</span>' : '<span class="tag g">CLEARED</span>'}</td>
-          <td data-label="Measures affected" style="font-size:10px">${h.blocks.map(b => _MTS_G[b] || b).join(', ') || '—'}</td>
+          <td data-label="Measures affected" style="font-size:11px">${h.blocks.map(b => _MTS_G[b] || b).join(', ') || '—'}</td>
         </tr>`).join('')}</tbody></table>
         <div class="note note-method">Blocked: condition confirmed; the listed measures may not proceed until it is resolved (BPI-1200; EPA RRP 40 CFR 745 for lead; EPA NESHAP for asbestos; IRC G2407 for combustion air). Not tested: the hazard was not ruled out by inspection or test — absence of a test is not absence of the condition; the listed measures assume it clears. Presumed: the condition is assumed present as a matter of practice and is worked around rather than tested for (pre-1978 lead paint, EPA RRP 40 CFR 745). Cleared: tested or inspected and passed. This table gates scope of work only; measure economics are computed independently.</div>
       </div>
@@ -14156,17 +14175,15 @@ let _dirty = false; // true when any input has changed since the last saveLocal(
 let _holdAutosave = false;
 const WIZ_Q = [
   { id: 'intro', type: 'intro', title: 'Guided audit',
-    body: `<p>Twenty questions, most of them one tap. Answers derive the fields underneath: climate from the town, assembly R-values and air leakage from the vintage, wall and roof areas from the footprint, equipment efficiencies from the appliance types.</p>
-           <p>Nothing is written until you approve the summary at the end. Every field it fills is tinted green, and anything you have already typed is off-limits to it.</p>` },
+    body: `<p>Nothing is written until you approve the summary at the end.</p>` },
 
   { id: 'town', sec: 'Location', type: 'select', q: 'Which Massachusetts town?',
     opts: () => [['', '— select —']].concat(getMaTowns().map(t => [t.town, t.town])),
     def: () => state.climate.town,
-    hint: 'Sets the weather station, climate zone, HDD/CDD and the 99%/1% design temperatures.',
     keys: () => ['climate.town', 'climate.station', 'climate.cz', 'climate.hdd', 'climate.cdd', 'climate.odt_h', 'climate.odt_c', 'climate.mcwb'],
     apply: v => { if (v) setTown(v); } },
 
-  { id: 'year', sec: 'Vintage', type: 'number', q: 'Year built?', unit: 'Drives the vintage profile: framing, cavity insulation, window type, baseline air leakage.',
+  { id: 'year', sec: 'Vintage', type: 'number', q: 'Year built?',
     def: () => state.meta.year_built,
     keys: () => ['meta.year_built', 'meta.vintage_bucket'],
     apply: v => { if (+v) syncYearBuiltToBucket(+v); } },
@@ -14180,13 +14197,11 @@ const WIZ_Q = [
   { id: 'floors', sec: 'Geometry', type: 'select', q: 'How many conditioned floors?',
     opts: () => [[1, '1'], [2, '2'], [3, '3'], [4, '4']],
     def: () => state.meta.floors_count || 1,
-    hint: 'Multiplies footprint into conditioned area, volume and wall area.',
     keys: () => ['meta.floors_count', 'geom.' + _wizP() + '.stories'],
     apply: v => { state.meta.floors_count = +v; const g = (findStruct(_wizP()) || {}).geometry; if (g) g.stories = Math.min(3, +v || 1); } },
 
   { id: 'footprint', sec: 'Geometry', type: 'number', q: 'Ground-floor footprint?', unit: 'square feet',
     def: () => { const g = (findStruct(_wizP()) || {}).geometry || {}; return Math.round(+g._footprint_input_measured || (+g.length || 50) * (+g.width || 30)); },
-    hint: 'Perimeter is estimated as a 1.5:1 rectangle of the same area unless you measured it.',
     keys: () => ['geom.' + _wizP() + '.shape', 'geom.' + _wizP() + '._footprint_input_measured', 'geom.' + _wizP() + '.perimeter'],
     apply: v => {
       const st = findStruct(_wizP()); if (!st || !st.geometry || !(+v > 0)) return;
@@ -14212,7 +14227,6 @@ const WIZ_Q = [
   { id: 'rooms', sec: 'Occupancy', type: 'select', q: 'Room count, bathrooms excluded?',
     opts: () => Array.from({ length: 15 }, (_, i) => [i + 1, String(i + 1)]),
     def: () => state.meta.rooms_count || 6,
-    hint: 'Estimates bedrooms and occupants. Override either in Building Information.',
     keys: () => ['meta.rooms_count', 'rates.occ'],
     apply: v => {
       state.meta.rooms_count = +v;
@@ -14222,7 +14236,6 @@ const WIZ_Q = [
   { id: 'insulation', sec: 'Envelope', type: 'multi', q: 'Which components have been retrofit?',
     opts: () => INS_KIND_LABEL,
     def: () => Object.assign({ attic:false, walls:false, floor:false, windows:false }, state.meta.ins_by_kind || {}),
-    hint: 'Checked = upgraded, unchecked = as built. A blown attic over untouched walls is the common case, and one global answer cannot express it. With the year built, this picks the assemblies and the baseline ACH50 per component.',
     keys: () => ['meta.ins_by_kind', 'meta.insulation_status'],
     apply: v => { if (v && typeof v === 'object') state.meta.ins_by_kind = v; } },
 
@@ -14235,7 +14248,6 @@ const WIZ_Q = [
   { id: 'cfm50', sec: 'Air leakage', type: 'number', q: 'Measured CFM50?', unit: 'CFM at 50 Pa',
     when: a => a.blower === 'tested',
     def: () => (findStruct(_wizP()) || {}).cfm50 || 2000,
-    hint: 'A measured number outranks every vintage estimate downstream.',
     keys: () => ['struct.' + _wizP() + '.cfm50'],
     apply: v => { const st = findStruct(_wizP()); if (st && +v > 0) st.cfm50 = +v; } },
 
@@ -14243,14 +14255,12 @@ const WIZ_Q = [
     when: a => a.blower !== 'tested',
     opts: () => [['very_drafty', 'Very drafty (~ACH50 18)'], ['drafty', 'Drafty (~ACH50 12)'], ['typical', 'Typical (~ACH50 7)'], ['sealed', 'Weather-sealed (~ACH50 4)'], ['tight', 'Tight modern (~ACH50 3)']],
     def: () => ((findStruct(_wizP()) || {}).leak_qualitative || 'typical'),
-    hint: 'Converted to CFM50 against the conditioned volume derived above.',
     keys: () => ['struct.' + _wizP() + '.leak_qualitative'],
     apply: v => { const st = findStruct(_wizP()); if (st) st.leak_qualitative = v; } },
 
   { id: 'heat_type', sec: 'HVAC', type: 'select', q: 'Primary heating equipment?',
     opts: () => heatTypeGroups(state.meta.all_electric).reduce((a,g)=>a.concat(g[1].map(o=>[o[0], g[0]+': '+o[1]])), []),
     def: () => ((state.hvac.heating[0] || {}).type || 'condensing_furnace'),
-    hint: 'Sets the efficiency default (AFUE / HSPF / COP) and the fuel.',
     keys: () => ['hvac.heating.' + _wizH() + '.type', 'hvac.heating.' + _wizH() + '.eff', 'hvac.heating.' + _wizH() + '.fuel', 'meta.fuel_source_primary'],
     apply: v => {
       onHeatTypeChange(_wizH(), v);
@@ -14260,7 +14270,6 @@ const WIZ_Q = [
 
   { id: 'heat_cap', sec: 'HVAC', type: 'number', q: 'Nameplate heating capacity?', unit: 'BTU/h output',
     def: () => (state.hvac.heating[0] || {}).capacity_btuh || 80000,
-    hint: 'Compared against the Manual J design load; over 15% oversized gets flagged.',
     keys: () => ['hvac.heating.' + _wizH() + '.capacity_btuh'],
     apply: v => { const eq = state.hvac.heating[0]; if (eq && +v > 0) eq.capacity_btuh = +v; } },
 
@@ -14274,7 +14283,6 @@ const WIZ_Q = [
     when: a => a.dist === 'forced_air' || a.dist === 'mixed',
     opts: () => [['conditioned', 'Fully inside conditioned space'], ['partial_unconditioned', 'Partly unconditioned'], ['attic_or_crawl', 'Attic or crawl, leaky'], ['attic_or_crawl_leaky', 'Attic or crawl, very leaky']],
     def: () => state.hvac.distribution.location,
-    hint: 'Sets distribution efficiency, which is often the largest single loss in the model.',
     keys: () => ['hvac.distribution.location'],
     apply: v => { state.hvac.distribution.location = v; } },
 
@@ -14296,7 +14304,6 @@ const WIZ_Q = [
   { id: 'dhw_type', sec: 'HVAC', type: 'select', q: 'Water heater?',
     opts: () => [['tank_gas', 'Gas tank, atmospheric'], ['tank_gas_cond', 'Gas tank, condensing'], ['tankless_gas', 'Gas tankless'], ['tank_propane', 'Propane tank'], ['tank_oil', 'Oil-fired tank'], ['tank_elec', 'Electric tank'], ['tankless_elec', 'Electric tankless'], ['hpwh', 'Heat-pump water heater'], ['indirect', 'Indirect off the boiler'], ['tankless_coil', 'Tankless coil in boiler'], ['combi', 'Combi boiler'], ['solar', 'Solar with backup']],
     def: () => ((state.hvac.dhw[0] || {}).type || 'tank_gas'),
-    hint: 'Sets EF/UEF, tank size and fuel.',
     keys: () => ['hvac.dhw.' + _wizD() + '.type', 'hvac.dhw.' + _wizD() + '.ef', 'hvac.dhw.' + _wizD() + '.fuel', 'hvac.dhw.' + _wizD() + '.capacity_gal'],
     apply: v => onDhwTypeChange(_wizD(), v) },
 
@@ -14305,14 +14312,12 @@ const WIZ_Q = [
             || !!(HVAC_DEFAULTS.dhw[a.dhw_type] && HVAC_DEFAULTS.dhw[a.dhw_type].fuel !== 'elec'),
     opts: () => [['yes', 'Yes'], ['no', 'No, sealed or outside']],
     def: () => 'yes',
-    hint: 'Yes means the CAZ worksheet and a CO / draft / spillage test are required before any shell measure is scoped. Safety precedes efficiency.',
     keys: () => [],
     apply: () => {} },
 
   { id: 'additions', sec: 'Envelope', type: 'choice', q: 'Any addition on a different assembly?',
     opts: () => [['no', 'No, one structure'], ['yes', 'Yes, sunroom / in-law / conversion']],
     def: () => (state.meta.has_additions ? 'yes' : 'no'),
-    hint: 'Additions get their own structure block; add it by hand after the wizard so its envelope stays separate.',
     keys: () => ['meta.has_additions'],
     apply: v => { state.meta.has_additions = (v === 'yes'); } },
 ];
@@ -14398,7 +14403,6 @@ function showWizStep() {
     body = '<div class="wiz-q"><input id="wizInput" type="number" inputmode="decimal" value="' + cur + '" onkeydown="if(event.key===\'Enter\'){event.preventDefault();wizNext();}"></div>';
   }
   if (q.unit) body += '<div class="wiz-unit">' + q.unit + '</div>';
-  if (q.hint) body += '<div class="wiz-hint">' + q.hint + '</div>';
   $('wizBody').innerHTML = body;
   const inp = $('wizInput'); if (inp) inp.focus();
 }
